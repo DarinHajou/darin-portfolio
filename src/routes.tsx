@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router"
-import ResetWithContext from "./projects/ResetWithContext/ResetWithContext";
+import Robinn from "./projects/Robinn/Robinn";
 import MapOfPi from "./projects/MapOfPi/MapOfPi";
 import Whispr from "./projects/Whispr/Whispr";
 import Home from "./pages/Home";
@@ -10,7 +10,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/projects/map-Of-Pi" element={<MapOfPi />} />
-      <Route path="/projects/reset-with-context" element={<ResetWithContext />} />;
+      <Route path="/projects/robinn" element={<Robinn />} />;
       <Route path="/projects/Whispr" element={<Whispr />} />
       <Route path="/projects/Bosant" element={<Bosant />} />
     </Routes>

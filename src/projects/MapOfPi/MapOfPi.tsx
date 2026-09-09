@@ -194,7 +194,7 @@ function MapOfPi() {
             </a>
           </div>
         </footer>
-        <Link to="/Projects/reset-with-context" className={styles.browseProjects}>
+        <Link to="/Projects/robinn" className={styles.browseProjects}>
           <p className={styles.nextLabel}>Next project →</p>
         </Link>
       </div>

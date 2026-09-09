@@ -101,6 +101,12 @@
 
   text-wrap: balance;
 }
+.supportTitle{
+  font-size: clamp(1.25rem, 3.5vw, 3.5rem);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
 .summaryGroup {
   display: grid;
   gap: var(--space-4);

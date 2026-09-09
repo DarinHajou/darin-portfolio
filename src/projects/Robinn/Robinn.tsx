@@ -1,4 +1,4 @@
-import styles from "./ResetWithContext.module.css";
+import styles from "./Robinn.module.css";
 import { Link } from "react-router-dom";
 
 const currentBuild = [
@@ -24,12 +24,12 @@ const currentBuild = [
   },
 ];
 
-function ResetWithContext() {
+function Robinn() {
   return (
     <section
-      id="rwc"
+      id="Robinn"
       className={styles.section}
-      aria-labelledby="rwc-title"
+      aria-labelledby="Robinn-title"
     >
       <div className={styles.backgroundGrid} aria-hidden="true" />
 
@@ -48,19 +48,17 @@ function ResetWithContext() {
                 Local AI continuity and provenance
               </p>
 
-              <h2 id="rwc-title" className={styles.title}>
-                RWC — Reset with Context
+              <h2 id="Robinn-title" className={styles.title}>
+                Robinn
               </h2>
 
               <div className={styles.summaryGroup}>
                 <p className={styles.summary}>
-                  AI-assisted teams are creating decisions, assumptions, fixes, 
-                  and architecture history inside private chats. None of that becomes reliable project memory.
+                  Robinn captures what happened in AI work sessions, turns important parts into structured working state, preserves the evidence, and lets that state be used in different ways: handoff, search, verification, onboarding, review, and eventually team memory.
                 </p>
 
                 <p className={styles.summary}>  
-                  It helps developers and teams preserve decisions, corrections, superseded approaches, 
-                  active context, and handoffs across tools, sessions, and time.
+                  Turn fragile AI work sessions into source-linked, recoverable project memory.
                 </p>
               </div>
             </div>
@@ -77,8 +75,8 @@ function ResetWithContext() {
           <div className={styles.primaryFrame}>
             <img
               className={styles.primaryImage}
-              src="/RWC-button.png"
-              alt="Reset with Context integrated into ChatGPT with a Create handoff button beside the message composer"
+              src="/rwc-button.png"
+              alt="Robinn integrated into ChatGPT with a Create handoff button beside the message composer"
             />
           </div>
 
@@ -90,7 +88,7 @@ function ResetWithContext() {
         </figure>
 
         <p className={styles.supportText}>
-          RWC starts as a local-first continuity and provenance layer for one developer, 
+          Robinn starts as a local-first continuity and provenance layer for one developer, 
           but the long-term direction is shared project memory for AI-assisted teams.</p>
 
         <div className={styles.buildGrid}>
@@ -113,8 +111,8 @@ function ResetWithContext() {
             <div className={styles.secondaryFrame}>
               <img
                 className={styles.secondaryImage}
-                src="/RWC-handoff.png"
-                alt="Reset with Context prototype showing active context, corrections, open questions, and a generated handoff"
+                src="/rwc-handoff.png"
+                alt="Robinn prototype showing active context, corrections, open questions, and a generated handoff"
               />
             </div>
 
@@ -138,7 +136,7 @@ function ResetWithContext() {
         </div>
           <div className={styles.descriptionBlock}>
             <p className={styles.positioning}>
-              Git tracks code history. Reset with Context tracks AI-work
+              Git tracks code history. Robinn tracks AI-work
               reasoning history.
             </p>
             <p className={styles.supportLine}>A continuity layer for decisions, corrections, handoffs, and source-linked project context.</p>
@@ -170,4 +168,4 @@ function ResetWithContext() {
   );
 }
 
-export default ResetWithContext;
+export default Robinn;

@@ -300,7 +300,7 @@ function Whisper() {
           
         </footer>
           <div className={styles.browseSection}>
-            <Link to="/Projects/reset-with-context" className={styles.browseProjects}>
+            <Link to="/Projects/robinn" className={styles.browseProjects}>
               <p className={styles.previousLabel}>← Previous project</p>
             </Link>
             <Link to="/Projects/bosant" className={styles.browseProjects}>

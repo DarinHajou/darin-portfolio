@@ -11,9 +11,9 @@ const selectedWork = [
   },
   {
     index: "02",
-    title: "Reset with Context",
-    link: "/Projects/reset-with-context",
-    image: "/RWC-handoff.png",
+    title: "Robinn",
+    link: "/Projects/robinn",
+    image: "/rwc-handoff.png",
   },
   {
     index: "03",
