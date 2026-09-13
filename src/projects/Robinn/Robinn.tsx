@@ -87,7 +87,7 @@ function Robinn() {
           <div className={styles.primaryFrame}>
             <img
               className={styles.primaryImage}
-              src="/rwc-button.png"
+              src="/RWC-button.png"
               alt="Robinn integrated into ChatGPT with a Create handoff button beside the message composer"
             />
           </div>
@@ -133,7 +133,7 @@ function Robinn() {
             <div className={styles.secondaryFrame}>
               <img
                 className={styles.secondaryImage}
-                src="/rwc-handoff.png"
+                src="/RWC-handoff.png"
                 alt="Robinn prototype showing active context, corrections, open questions, and a generated handoff"
               />
             </div>
