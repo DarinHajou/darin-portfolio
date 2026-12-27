@@ -11,8 +11,12 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  /* Fit the complete frame even when browser chrome reduces available height. */
+  --frame-width: min(100vw, 100dvh * 1916 / 1080);
+  grid-template-columns: minmax(0, var(--frame-width));
+  justify-content: center;
   align-items: center;
-  min-height: 100svh;
+  min-height: 100dvh;
   background: #06090d;
   color: var(--ink);
   text-align: left;
@@ -45,7 +49,7 @@
   grid-area: 1 / 1;
   align-self: center;
   z-index: 1;
-  margin: 0 0 19vw 8vw;
+  margin: 0 0 calc(var(--frame-width) * 0.19) 8%;
   text-shadow: 0 1px 6px #05080c;
   font-size: clamp(1rem, 1.1vw, 1.4rem);
 }
@@ -71,15 +75,15 @@
   text-underline-offset: 0.3em;
 }
 
-@media (max-width: 960px) {
-  .stage { align-content: center; gap: 2rem; }
-  .intro { grid-area: 2 / 1; margin: 0 var(--page-gutter) 2rem; }
+@media (max-width: 960px) and (orientation: portrait) {
+  .stage { align-content: center; gap: clamp(0.5rem, 3dvh, 2rem); }
+  .intro { grid-area: 2 / 1; margin: 0 var(--page-gutter); }
 }
 
 .controls {
   position: absolute;
   top: 1rem;
-  right: 2vw;
+  right: calc((100% - var(--frame-width)) / 2 + 2vw);
   display: flex;
   gap: 0.5rem;
 }
@@ -94,7 +98,7 @@
 .controls button:hover, .controls button:focus-visible {
   border-color: var(--gold);
 }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (orientation: portrait) {
   .controls { position: static; grid-area: 3 / 1; margin-inline: var(--page-gutter); }
 }
 
@@ -176,7 +180,7 @@
   color: var(--ink);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 960px) and (orientation: portrait) {
   .entrance { justify-content: center; padding-top: min(38vw, 25svh); }
 }
 
@@ -185,4 +189,12 @@
     transition: opacity 500ms ease, visibility 0s 500ms;
   }
   .intro, .controls { transition: opacity 450ms ease 180ms; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .intro { margin-bottom: 32dvh; font-size: 0.875rem; }
+  .intro h1 { font-size: 1.5rem; }
+  .intro a { margin-top: 0; }
+  .controls { top: 0.25rem; }
+  .controls button { padding-inline: 0.65rem; font-size: 0.875rem; }
 }

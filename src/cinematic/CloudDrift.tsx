@@ -11,6 +11,7 @@ const fragment = `#version 300 es
 precision highp float;
 uniform sampler2D frame;
 uniform float time;
+uniform float strength;
 out vec4 color;
 
 // Local coordinates in the 1200 x 480 window crop, measured from top left.
@@ -38,7 +39,7 @@ void main() {
   wind += swirl(p,vec2(477,310),145.0,0.165*sin(0.135*t));
   wind += swirl(p,vec2(647,253),112.0,-0.14*sin(0.162*t+0.4));
   wind += swirl(p,vec2(800,390),105.0,0.12*sin(0.18*t-0.5));
-  vec2 uv = (vec2(120,240) + p - mask*cloud*wind) / vec2(1916,1080);
+  vec2 uv = (vec2(120,240) + p - mask*cloud*wind*strength) / vec2(1916,1080);
   vec3 rgb = texture(frame,uv).rgb;
 
   // Confine the warm light to the existing sunrise along the limb.
@@ -49,7 +50,7 @@ void main() {
   color = vec4(rgb*alpha,alpha);
 }`;
 
-function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement) {
+function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, strength: number) {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
   if (!gl) return;
   const program = gl.createProgram();
@@ -68,6 +69,7 @@ function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement) {
     return;
   }
   gl.useProgram(program);
+  gl.uniform1f(gl.getUniformLocation(program, "strength"), strength);
   const time = gl.getUniformLocation(program, "time");
   const texture = gl.createTexture();
   if (!texture) { gl.deleteProgram(program); return; }
@@ -93,7 +95,9 @@ export default function CloudDrift({ video }: { video: RefObject<HTMLVideoElemen
   useEffect(() => {
     const surface = canvas.current;
     const player = video.current;
-    if (!surface || !player || new URLSearchParams(location.search).get("clouds") === "off") return;
+    const mode = new URLSearchParams(location.search).get("clouds");
+    if (!surface || !player || mode === "off") return;
+    const strength = mode === "normal" ? 1 : 1.3;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let renderer: ReturnType<typeof createRenderer>;
     let seconds = 0;
@@ -113,7 +117,7 @@ export default function CloudDrift({ video }: { video: RefObject<HTMLVideoElemen
       cancelAnimationFrame(id);
       surface.hidden = motion.matches;
       if (motion.matches || document.hidden || player.paused || player.readyState < 2) return;
-      renderer ??= createRenderer(surface, player);
+      renderer ??= createRenderer(surface, player, strength);
       if (!renderer) return;
       last = performance.now();
       renderer.draw(seconds);
