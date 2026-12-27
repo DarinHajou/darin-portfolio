@@ -3,8 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import { media } from "./media";
 import styles from "./CinematicHome.module.css";
 
+type Shot = "idle" | "turn" | "pushIn" | "terminal";
+
 export default function CinematicHome() {
   const video = useRef<HTMLVideoElement>(null);
+  const turn = useRef<HTMLVideoElement>(null);
+  const pushIn = useRef<HTMLVideoElement>(null);
+  const active = useRef<Shot>("idle");
+  const [shot, setShot] = useState<Shot>("idle");
+  const [visible, setVisible] = useState<Shot>("idle");
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [autoplay] = useState(() =>
@@ -26,7 +33,7 @@ export default function CinematicHome() {
     void element.play().then(() => {
       if (!cancelled) setEntry("ready");
     }).catch(async (error: unknown) => {
-      if (cancelled) return;
+      if (cancelled || active.current !== "idle") return;
       window.clearTimeout(fallback);
       if (!(error instanceof DOMException) || error.name !== "NotAllowedError") {
         setEntry("ready");
@@ -60,20 +67,63 @@ export default function CinematicHome() {
     });
   }
 
-  function toggleSound() {
-    const element = video.current;
-    if (!element) return;
+  function showTerminal() {
+    active.current = "terminal";
+    for (const ref of [video, turn, pushIn]) ref.current?.pause();
+    setShot("terminal");
+    setVisible("terminal");
+  }
 
-    // Apply unmuting within the user's click, before React re-renders.
-    element.muted = !element.muted;
-    if (!element.muted) {
-      element.volume = 1;
+  function playShot(next: Exclude<Shot, "terminal">) {
+    const clips = { idle: video, turn, pushIn };
+    const player = clips[next].current;
+    if (!player) return;
+    active.current = next;
+    setShot(next);
+    for (const clip of Object.values(clips)) clip.current?.pause();
+    player.currentTime = 0;
+    player.muted = muted;
+    // Keep the preceding frame visible until the next clip is playing.
+    void player.play().catch((error: DOMException) => {
+      if (active.current !== next || error.name === "AbortError") return;
+      if (error.name === "NotAllowedError" && !player.muted) {
+        player.muted = true;
+        setMuted(true);
+        void player.play().catch(() => {
+          if (active.current === next) showTerminal();
+        });
+      } else if (next === "idle") {
+        setVisible("idle");
+      } else {
+        showTerminal();
+      }
+    });
+  }
+
+  function explore() {
+    if (active.current !== "idle") return;
+    if (!autoplay) showTerminal();
+    else playShot("turn");
+  }
+
+  function goBack() {
+    if (autoplay) playShot("idle");
+    else {
+      active.current = "idle";
+      setShot("idle");
+      setVisible("idle");
     }
-    setMuted(element.muted);
+  }
+
+  function toggleSound() {
+    for (const ref of [video, turn, pushIn]) {
+      if (ref.current) ref.current.muted = !muted;
+    }
+    setMuted(!muted);
   }
 
   return (
-    <main className={styles.stage} data-entry={entry}>
+    <main className={styles.stage} data-entry={entry} data-shot={shot}>
       <div className={styles.viewport}>
         <video
           ref={video}
@@ -85,41 +135,75 @@ export default function CinematicHome() {
           loop
           preload="none"
           aria-hidden="true"
-          onPlay={() => setPlaying(true)}
+          onPlaying={() => {
+            if (active.current === "idle") {
+              setVisible("idle");
+              setPlaying(true);
+            }
+          }}
           onPause={() => setPlaying(false)}
-          onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
-      />
-        <CloudDrift video={video} />
+        />
+        {visible === "idle" && <CloudDrift video={video} />}
+        {(["turn", "pushIn"] as const).map((clip) => (
+          <video
+            key={clip}
+            ref={clip === "turn" ? turn : pushIn}
+            className={styles.clip}
+            style={{ opacity: visible === clip ? 1 : 0 }}
+            src={media[clip]}
+            muted={muted}
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onPlaying={() => {
+              if (active.current === clip) setVisible(clip);
+            }}
+            onEnded={() => {
+              if (active.current !== clip) return;
+              if (clip === "turn") playShot("pushIn");
+              else showTerminal();
+            }}
+          />
+        ))}
+        <img className={styles.clip} src={media.terminal} alt="Illuminated blank terminal"
+          style={{ opacity: visible === "terminal" ? 1 : 0 }}
+          aria-hidden={visible !== "terminal"} />
       </div>
-        <button
-          type="button"
-          className={styles.entrance}
-          disabled={entry !== "blocked"}
-          aria-hidden={entry !== "blocked"}
-          aria-label="Enter portfolio with sound"
-          onClick={enterWithSound}
-        >
-          <span className={styles.name}>Darin H. Hajou</span>
-          <span className={styles.enterLabel}>
-            <span aria-hidden="true" className={styles.wave}>
-              <span /><span /><span /><span /><span />
-            </span>
-            Enter portfolio
+      <button
+        type="button"
+        className={styles.entrance}
+        disabled={entry !== "blocked"}
+        aria-hidden={entry !== "blocked"}
+        aria-label="Enter portfolio with sound"
+        onClick={enterWithSound}
+      >
+        <span className={styles.name}>Darin H. Hajou</span>
+        <span className={styles.enterLabel}>
+          <span aria-hidden="true" className={styles.wave}>
+            <span /><span /><span /><span /><span />
           </span>
-        </button>
-        <div className={styles.intro}>
-          <h1>Darin H. Hajou</h1>
-          <p>Frontend Developer · Product Builder</p>
-          <a href="/portfolio#work">Explore my work <span aria-hidden="true">→</span></a>
-        </div>
-        <div className={styles.controls}>
-          <button onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
-            {playing ? "Pause" : "Play"}
-          </button>
-          <button onClick={toggleSound}>
-            {muted ? "Enable sound" : "Mute"}
-          </button>
-        </div>
-      </main>
-    );
-  }
+          Enter portfolio
+        </span>
+      </button>
+      <div className={styles.intro}>
+        <h1>Darin H. Hajou</h1>
+        <p>Frontend Developer · Product Builder</p>
+        <button type="button" onClick={explore} disabled={shot !== "idle"}>Explore my work <span aria-hidden="true">→</span></button>
+      </div>
+      <div className={styles.controls}>
+        {shot === "idle" ? (
+          <>
+            <button onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
+              {playing ? "Pause" : "Play"}
+            </button>
+            <button onClick={toggleSound}>{muted ? "Enable sound" : "Mute"}</button>
+          </>
+        ) : shot === "terminal" ? (
+          <button onClick={goBack}>Back</button>
+        ) : (
+          <button onClick={showTerminal}>Skip</button>
+        )}
+      </div>
+    </main>
+  );
+}

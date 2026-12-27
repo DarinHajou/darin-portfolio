@@ -61,7 +61,11 @@
   margin: 0 0 0.15em;
 }
 
-.intro a {
+.intro button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
   display: inline-flex;
   gap: 0.65em;
   align-items: center;
@@ -69,7 +73,7 @@
   margin-top: 1em;
 }
 
-.intro a:hover, .intro a:focus-visible {
+.intro button:hover, .intro button:focus-visible {
   color: var(--gold);
   text-decoration: underline;
   text-underline-offset: 0.3em;
@@ -194,7 +198,27 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .intro { margin-bottom: 32dvh; font-size: 0.875rem; }
   .intro h1 { font-size: 1.5rem; }
-  .intro a { margin-top: 0; }
+  .intro button { margin-top: 0; }
   .controls { top: 0.25rem; }
   .controls button { padding-inline: 0.65rem; font-size: 0.875rem; }
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stage:not([data-shot="idle"]) .intro {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage:not([data-shot="idle"]) .intro {
+    transition: opacity 300ms ease, visibility 0s 300ms;
+  }
 }
