@@ -10,6 +10,18 @@ export default function CinematicHome() {
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 
+  function toggleSound() {
+    const element = video.current;
+    if (!element) return;
+
+    // Apply unmuting within the user's click, before React re-renders.
+    element.muted = !element.muted;
+    if (!element.muted) {
+      element.volume = 1;
+    }
+    setMuted(element.muted);
+  }
+
   return (
     <main className={styles.stage}>
       <video
@@ -25,6 +37,7 @@ export default function CinematicHome() {
         aria-hidden="true"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
       />
       <div className={styles.intro}>
         <h1>Darin H. Hajou</h1>
@@ -35,7 +48,7 @@ export default function CinematicHome() {
         <button onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
           {playing ? "Pause" : "Play"}
         </button>
-        <button onClick={() => setMuted(!muted)}>
+        <button onClick={toggleSound}>
           {muted ? "Enable sound" : "Mute"}
         </button>
       </div>
