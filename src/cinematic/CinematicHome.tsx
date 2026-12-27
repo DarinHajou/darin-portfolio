@@ -87,13 +87,22 @@ export default function CinematicHome() {
         onPause={() => setPlaying(false)}
         onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
       />
-      {entry === "blocked" && (
-        <button type="button" className={styles.enterSound} onClick={enterWithSound}
-          aria-label="Enter portfolio with sound">
-          <span aria-hidden="true" className={styles.wave} />
+      <button
+        type="button"
+        className={styles.entrance}
+        disabled={entry !== "blocked"}
+        aria-hidden={entry !== "blocked"}
+        aria-label="Enter portfolio with sound"
+        onClick={enterWithSound}
+      >
+        <span className={styles.name}>Darin H. Hajou</span>
+        <span className={styles.enterLabel}>
+          <span aria-hidden="true" className={styles.wave}>
+            <span /><span /><span /><span /><span />
+          </span>
           Enter portfolio
-        </button>
-      )}
+        </span>
+      </button>
       <div className={styles.intro}>
         <h1>Darin H. Hajou</h1>
         <p>Frontend Developer · Product Builder</p>
