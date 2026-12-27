@@ -1,3 +1,4 @@
+import CloudDrift from "./CloudDrift";
 import { useEffect, useRef, useState } from "react";
 import { media } from "./media";
 import styles from "./CinematicHome.module.css";
@@ -73,49 +74,52 @@ export default function CinematicHome() {
 
   return (
     <main className={styles.stage} data-entry={entry}>
-      <video
-        ref={video}
-        className={styles.scene}
-        src={media.idle}
-        poster={media.poster}
-        muted={muted}
-        playsInline
-        loop
-        preload="none"
-        aria-hidden="true"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
+      <div className={styles.viewport}>
+        <video
+          ref={video}
+          className={styles.scene}
+          src={media.idle}
+          poster={media.poster}
+          muted={muted}
+          playsInline
+          loop
+          preload="none"
+          aria-hidden="true"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
       />
-      <button
-        type="button"
-        className={styles.entrance}
-        disabled={entry !== "blocked"}
-        aria-hidden={entry !== "blocked"}
-        aria-label="Enter portfolio with sound"
-        onClick={enterWithSound}
-      >
-        <span className={styles.name}>Darin H. Hajou</span>
-        <span className={styles.enterLabel}>
-          <span aria-hidden="true" className={styles.wave}>
-            <span /><span /><span /><span /><span />
+        <CloudDrift video={video} />
+      </div>
+        <button
+          type="button"
+          className={styles.entrance}
+          disabled={entry !== "blocked"}
+          aria-hidden={entry !== "blocked"}
+          aria-label="Enter portfolio with sound"
+          onClick={enterWithSound}
+        >
+          <span className={styles.name}>Darin H. Hajou</span>
+          <span className={styles.enterLabel}>
+            <span aria-hidden="true" className={styles.wave}>
+              <span /><span /><span /><span /><span />
+            </span>
+            Enter portfolio
           </span>
-          Enter portfolio
-        </span>
-      </button>
-      <div className={styles.intro}>
-        <h1>Darin H. Hajou</h1>
-        <p>Frontend Developer · Product Builder</p>
-        <a href="/portfolio#work">Explore my work <span aria-hidden="true">→</span></a>
-      </div>
-      <div className={styles.controls}>
-        <button onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
-          {playing ? "Pause" : "Play"}
         </button>
-        <button onClick={toggleSound}>
-          {muted ? "Enable sound" : "Mute"}
-        </button>
-      </div>
-    </main>
-  );
-}
+        <div className={styles.intro}>
+          <h1>Darin H. Hajou</h1>
+          <p>Frontend Developer · Product Builder</p>
+          <a href="/portfolio#work">Explore my work <span aria-hidden="true">→</span></a>
+        </div>
+        <div className={styles.controls}>
+          <button onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
+            {playing ? "Pause" : "Play"}
+          </button>
+          <button onClick={toggleSound}>
+            {muted ? "Enable sound" : "Mute"}
+          </button>
+        </div>
+      </main>
+    );
+  }

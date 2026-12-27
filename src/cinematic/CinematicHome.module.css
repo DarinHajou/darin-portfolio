@@ -19,10 +19,26 @@
   font-family: var(--font-sans);
 }
 
+.viewport {
+  position: relative;
+  grid-area: 1 / 1;
+  aspect-ratio: 1916 / 1080;
+  width: 100%;
+}
+
+.atmosphere {
+  position: absolute;
+  pointer-events: none;
+  left: calc(100% * 120 / 1916);
+  top: calc(100% * 240 / 1080);
+  width: calc(100% * 1200 / 1916);
+  height: calc(100% * 480 / 1080);
+}
+
 .scene {
   display: block;
   width: 100%;
-  grid-area: 1 / 1;
+  height: 100%;
 }
 
 .intro {

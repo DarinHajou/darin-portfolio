@@ -1,0 +1,139 @@
+import { useEffect, useRef, type RefObject } from "react";
+import styles from "./CinematicHome.module.css";
+
+const vertex = `#version 300 es
+void main() {
+  vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+uniform sampler2D frame;
+uniform float time;
+out vec4 color;
+
+// Local coordinates in the 1200 x 480 window crop, measured from top left.
+vec2 swirl(vec2 p, vec2 center, float radius, float angle) {
+  // Project the storm into the tilted, foreshortened plane of the planet.
+  mat2 tilt = mat2(0.936, 0.352, -0.352, 0.936);
+  vec2 scale = vec2(radius, radius * 0.32);
+  vec2 q = tilt * (p - center) / scale;
+  float a = angle * exp(-dot(q,q));
+  vec2 offset = mat2(cos(a)-1.0, sin(a), -sin(a), cos(a)-1.0) * q;
+  return transpose(tilt) * (offset * scale);
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, 480.0 - gl_FragCoord.y);
+  float horizon = 444.0 - 0.503*p.x + 0.000146*p.x*p.x;
+  float depth = p.y - horizon;
+  float lower = 464.0 - 100.0*smoothstep(820.0,1070.0,p.x);
+  float edge = min(min(p.x-60.0,1190.0-p.x), lower-p.y);
+  float mask = smoothstep(0.0,34.0,edge);
+  float cloud = smoothstep(12.0,62.0,depth);
+  float t = time;
+  vec2 wind = vec2(1.0,-0.35) * (6.0*sin(0.145*t + p.y*0.004 - 1.1)
+             + 2.5*sin(0.21*t + p.x*0.009 + p.y*0.018));
+  wind += swirl(p,vec2(477,310),145.0,0.165*sin(0.135*t));
+  wind += swirl(p,vec2(647,253),112.0,-0.14*sin(0.162*t+0.4));
+  wind += swirl(p,vec2(800,390),105.0,0.12*sin(0.18*t-0.5));
+  vec2 uv = (vec2(120,240) + p - mask*cloud*wind) / vec2(1916,1080);
+  vec3 rgb = texture(frame,uv).rgb;
+
+  // Confine the warm light to the existing sunrise along the limb.
+  vec2 d = vec2((p.x-305.0-24.0*sin(t*0.16))/125.0, depth/23.0);
+  float glow = exp(-dot(d,d)) * (0.055 + 0.04*sin(t*0.24-0.8));
+  rgb += vec3(1.0,0.63,0.24) * glow;
+  float alpha = mask * max(cloud,1.0-smoothstep(2.0,6.0,dot(d,d)));
+  color = vec4(rgb*alpha,alpha);
+}`;
+
+function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement) {
+  const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
+  if (!gl) return;
+  const program = gl.createProgram();
+  if (!program) return;
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) { gl.deleteProgram(program); return; }
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return;
+  }
+  gl.useProgram(program);
+  const time = gl.getUniformLocation(program, "time");
+  const texture = gl.createTexture();
+  if (!texture) { gl.deleteProgram(program); return; }
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  // The camera is locked. Sample once so the wind can outlast the video loop.
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+  return {
+    draw(seconds: number) {
+      gl.uniform1f(time, seconds);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    dispose() {
+      gl.deleteTexture(texture);
+      gl.deleteProgram(program);
+    },
+  };
+}
+
+export default function CloudDrift({ video }: { video: RefObject<HTMLVideoElement | null> }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const surface = canvas.current;
+    const player = video.current;
+    if (!surface || !player || new URLSearchParams(location.search).get("clouds") === "off") return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let renderer: ReturnType<typeof createRenderer>;
+    let seconds = 0;
+    let last = 0;
+    let id = 0;
+
+    function tick(now: number) {
+      if (now - last >= 1000 / 24) {
+        seconds += Math.min(now - last, 100) / 1000;
+        renderer?.draw(seconds);
+        last = now;
+      }
+      id = requestAnimationFrame(tick);
+    }
+
+    const sync = () => {
+      cancelAnimationFrame(id);
+      surface.hidden = motion.matches;
+      if (motion.matches || document.hidden || player.paused || player.readyState < 2) return;
+      renderer ??= createRenderer(surface, player);
+      if (!renderer) return;
+      last = performance.now();
+      renderer.draw(seconds);
+      id = requestAnimationFrame(tick);
+    };
+
+    player.addEventListener("playing", sync);
+    player.addEventListener("pause", sync);
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      cancelAnimationFrame(id);
+      player.removeEventListener("playing", sync);
+      player.removeEventListener("pause", sync);
+      motion.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      renderer?.dispose();
+    };
+  }, [video]);
+
+  return <canvas ref={canvas} className={styles.atmosphere} width={1200} height={480} aria-hidden="true" />;
+}
