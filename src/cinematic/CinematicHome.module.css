@@ -1,0 +1,83 @@
+/* The portfolio's global root applies a fixed width and 90% zoom. */
+:global(#root):has(.stage) {
+  zoom: 1;
+  width: 100%;
+  border: 0;
+}
+
+.stage {
+  --ink: #fff0d4;
+  --gold: #ffc57e;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  background: #06090d;
+  color: var(--ink);
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  grid-area: 1 / 1;
+}
+
+.intro {
+  grid-area: 1 / 1;
+  align-self: center;
+  z-index: 1;
+  margin: 0 0 19vw 8vw;
+  text-shadow: 0 1px 6px #05080c;
+  font-size: clamp(1rem, 1.1vw, 1.4rem);
+}
+
+.intro h1 {
+  color: inherit;
+  font: 600 clamp(2rem, 2.5vw, 4rem)/1.1 var(--font-sans);
+  letter-spacing: -0.035em;
+  margin: 0 0 0.15em;
+}
+
+.intro a {
+  display: inline-flex;
+  gap: 0.65em;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1em;
+}
+
+.intro a:hover, .intro a:focus-visible {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+@media (max-width: 960px) {
+  .stage { align-content: center; gap: 2rem; }
+  .intro { grid-area: 2 / 1; margin: 0 var(--page-gutter) 2rem; }
+}
+
+.controls {
+  position: absolute;
+  top: 1rem;
+  right: 2vw;
+  display: flex;
+  gap: 0.5rem;
+}
+.controls button {
+  min-height: 44px;
+  padding: 0 1rem;
+  color: var(--ink);
+  background: #06090dd9;
+  border: 1px solid #fff0d444;
+  cursor: pointer;
+}
+.controls button:hover, .controls button:focus-visible {
+  border-color: var(--gold);
+}
+@media (max-width: 960px) {
+  .controls { position: static; grid-area: 3 / 1; margin-inline: var(--page-gutter); }
+}
