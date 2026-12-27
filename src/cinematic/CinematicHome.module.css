@@ -81,3 +81,29 @@
 @media (max-width: 960px) {
   .controls { position: static; grid-area: 3 / 1; margin-inline: var(--page-gutter); }
 }
+
+.introActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  row-gap: 0.25rem;
+}
+
+.enterSound {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1em;
+  padding-inline: 0.75rem;
+  border: 1px solid #fff0d466;
+  background: #06090d80;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.enterSound:hover, .enterSound:focus-visible {
+  color: var(--gold);
+  border-color: var(--gold);
+}
