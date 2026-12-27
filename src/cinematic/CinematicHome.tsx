@@ -6,9 +6,12 @@ export default function CinematicHome() {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [audioBlocked, setAudioBlocked] = useState(false);
   const [autoplay] = useState(() =>
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+
+  const [entry, setEntry] = useState<"checking" | "blocked" | "ready">(
+    autoplay ? "checking" : "ready"
   );
 
   useEffect(() => {
@@ -18,19 +21,27 @@ export default function CinematicHome() {
 
     // Prefer audible playback; use muted autoplay if the browser requires it.
     element.muted = false;
-    void element.play().catch(async (error: unknown) => {
+    const fallback = window.setTimeout(() => setEntry("ready"), 2500);
+    void element.play().then(() => {
+      if (!cancelled) setEntry("ready");
+    }).catch(async (error: unknown) => {
       if (cancelled) return;
+      window.clearTimeout(fallback);
       if (!(error instanceof DOMException) || error.name !== "NotAllowedError") {
+        setEntry("ready");
         setPlaying(false);
         return;
       }
-      setAudioBlocked(true);
+      setEntry("blocked");
       element.muted = true;
       setMuted(true);
       await element.play().catch(() => setPlaying(false));
     });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallback);
+    };
   }, [autoplay]);
 
   function enterWithSound() {
@@ -40,7 +51,8 @@ export default function CinematicHome() {
     element.muted = false;
     element.volume = 1;
     setMuted(false);
-    void element.play().then(() => setAudioBlocked(false)).catch(() => {
+    setEntry("ready");
+    void element.play().catch(() => {
       element.muted = true;
       setMuted(true);
       void element.play().catch(() => setPlaying(false));
@@ -60,7 +72,7 @@ export default function CinematicHome() {
   }
 
   return (
-    <main className={styles.stage}>
+    <main className={styles.stage} data-entry={entry}>
       <video
         ref={video}
         className={styles.scene}
@@ -75,27 +87,25 @@ export default function CinematicHome() {
         onPause={() => setPlaying(false)}
         onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
       />
+      {entry === "blocked" && (
+        <button type="button" className={styles.enterSound} onClick={enterWithSound}
+          aria-label="Enter portfolio with sound">
+          <span aria-hidden="true" className={styles.wave} />
+          Enter portfolio
+        </button>
+      )}
       <div className={styles.intro}>
         <h1>Darin H. Hajou</h1>
         <p>Frontend Developer · Product Builder</p>
-        <div className={styles.introActions}>
-          <a href="/portfolio#work">Explore my work <span aria-hidden="true">→</span></a>
-          {audioBlocked && (
-            <button className={styles.enterSound} type="button" onClick={enterWithSound}>
-              Enter with sound
-            </button>
-          )}
-        </div>
+        <a href="/portfolio#work">Explore my work <span aria-hidden="true">→</span></a>
       </div>
       <div className={styles.controls}>
         <button onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
           {playing ? "Pause" : "Play"}
         </button>
-        {!audioBlocked && (
-          <button onClick={toggleSound}>
-            {muted ? "Enable sound" : "Mute"}
-          </button>
-        )}
+        <button onClick={toggleSound}>
+          {muted ? "Enable sound" : "Mute"}
+        </button>
       </div>
     </main>
   );

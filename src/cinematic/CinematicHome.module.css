@@ -82,28 +82,56 @@
   .controls { position: static; grid-area: 3 / 1; margin-inline: var(--page-gutter); }
 }
 
-.introActions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: 1.25rem;
-  row-gap: 0.25rem;
+.stage:not([data-entry="ready"]) :is(.intro, .controls) {
+  visibility: hidden;
+  opacity: 0;
 }
 
 .enterSound {
-  display: inline-flex;
+  grid-area: 1 / 1;
+  place-self: end center;
+  z-index: 2;
+  margin-bottom: 6vw;
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  margin-top: 1em;
-  padding-inline: 0.75rem;
-  border: 1px solid #fff0d466;
-  background: #06090d80;
+  gap: 0.9rem;
+  min-height: 48px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 0;
   color: var(--ink);
-  font: inherit;
-  font-size: 0.85em;
+  background: transparent;
+  font: 500 clamp(0.875rem, 1.1vw, 1.1rem) / 1.4 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px #000, 0 0 12px #000;
   cursor: pointer;
 }
-.enterSound:hover, .enterSound:focus-visible {
-  color: var(--gold);
-  border-color: var(--gold);
+
+.enterSound::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 68%, #030609b3 94%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.wave {
+  width: 2px;
+  height: 18px;
+  background: var(--gold);
+  box-shadow: -4px 0 var(--gold), 4px 0 var(--gold);
+  clip-path: polygon(-4px 25%, 0 25%, 0 0, 100% 0, 100% 35%, 6px 35%, 6px 65%, 100% 65%, 100% 100%, 0 100%, 0 75%, -4px 75%);
+}
+
+.enterSound:hover, .enterSound:focus-visible { color: var(--gold); }
+
+@media (max-width: 960px) {
+  .enterSound { grid-area: 2 / 1; place-self: start center; margin: 0; }
+  .enterSound::before { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro, .controls { transition: opacity 450ms ease; }
 }
