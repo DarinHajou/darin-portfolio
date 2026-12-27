@@ -13,7 +13,7 @@ const selectedWork = [
     index: "02",
     title: "Robinn",
     link: "/Projects/robinn",
-    image: "/rwc-handoff.png",
+    image: "/RWC-handoff.png",
   },
   {
     index: "03",

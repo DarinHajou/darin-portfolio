@@ -10,7 +10,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/cinematic" element={<CinematicHome />} />
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<CinematicHome />} />
+      <Route path="/portfolio" element={<Home />} />
       <Route path="/projects/map-Of-Pi" element={<MapOfPi />} />
       <Route path="/projects/robinn" element={<Robinn />} />;
       <Route path="/projects/Whispr" element={<Whispr />} />

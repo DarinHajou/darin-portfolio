@@ -29,7 +29,7 @@ export default function CinematicHome() {
       <div className={styles.intro}>
         <h1>Darin H. Hajou</h1>
         <p>Frontend Developer · Product Builder</p>
-        <a href="/#work">Explore my work <span aria-hidden="true">→</span></a>
+        <a href="/portfolio#work">Explore my work <span aria-hidden="true">→</span></a>
       </div>
       <div className={styles.controls}>
         <button onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
