@@ -3,6 +3,8 @@
 export function createIdleMusic() {
   const context = new AudioContext();
   const gain = context.createGain();
+  const musicLevel = 10 ** (4.5 / 20); // +4.5 dB relative to the mastered guitar track
+  gain.gain.value = musicLevel;
   gain.connect(context.destination);
   const controller = new AbortController();
   let source: AudioBufferSourceNode | undefined;
@@ -34,7 +36,7 @@ export function createIdleMusic() {
     fadeOut() {
       if (!source || context.state !== "running") return 0;
       const now = context.currentTime;
-      gain.gain.setValueAtTime(1, now);
+      gain.gain.setValueAtTime(musicLevel, now);
       gain.gain.linearRampToValueAtTime(0, now + 0.45);
       source.stop(now + 0.45);
       return 450;
