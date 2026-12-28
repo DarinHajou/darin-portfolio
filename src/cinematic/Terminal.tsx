@@ -36,7 +36,7 @@ export default function Terminal({ muted, boot, motion, onBack }: Props) {
       menu.current?.focus({ preventScroll: true });
       return;
     }
-    const timer = window.setTimeout(() => setReady(true), 1000);
+    const timer = window.setTimeout(() => setReady(true), 1500);
     return () => window.clearTimeout(timer);
   }, [ready]);
 
@@ -112,14 +112,21 @@ export default function Terminal({ muted, boot, motion, onBack }: Props) {
             </pattern>
           </defs>
           <use href="#crt-glass" fill="url(#phosphor)" />
-          {!ready && <rect className={styles.cursor} x="136" y="204" width="30" height="36" />}
+          <clipPath id="crt-heading">
+            <rect className={styles.type} x="130" y="160" width="514" height="82" />
+          </clipPath>
+          {!ready && <rect className={styles.cursor} x="136" y="199" width="30" height="36" />}
           <g className={styles.title}>
-            <g transform="translate(136 198) skewY(-2.65) scale(.97 .96)"><PixelText text="SELECTED WORK" /></g>
-            <path d="M120 259L851 228v4L120 263Z" />
+            <g clipPath="url(#crt-heading)">
+              <g transform="translate(136 198) skewY(-2.65) scale(.97 .96)">
+                <PixelText text="SELECTED WORK" />
+              </g>
+            </g>
+            <path className={styles.rule} d="M120 259L851 228v4L120 263Z" />
           </g>
           {projects.map(({ name }, i) => (
             <g key={name} className={styles.row} data-selected={selected === i}
-              style={{ animationDelay: (535 + i * 105) + "ms" }}
+              style={{ animationDelay: (1000 + i * 140) + "ms" }}
               transform={`translate(126 ${294 + 78.5*i}) skewY(${-2 + i * .54})`}>
               {selected === i && <rect x="-23" y="-14" width="765" height="69" />}
               <g fill={selected === i ? "#06220d" : "currentColor"}>

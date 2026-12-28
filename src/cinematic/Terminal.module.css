@@ -53,10 +53,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .screen[data-boot="true"] { animation: ignite 180ms ease-out both; }
-  .cursor { animation: blink 230ms 150ms steps(1) both; }
-  [data-boot="true"] .title { animation: reveal 175ms 350ms steps(14) both; }
-  [data-boot="true"] .row { animation: reveal 92ms steps(10) both; }
+  .screen[data-boot="true"] { animation: ignite 250ms ease-out both; }
+  /* The cursor and clip move one 39px character cell at a time. */
+  .cursor {
+    animation: blink 500ms 250ms steps(1) both,
+      advance 300ms 700ms steps(13) both;
+  }
+  [data-boot="true"] .type { animation: type 300ms 700ms steps(13) both; }
+  [data-boot="true"] .rule { animation: reveal 140ms 920ms ease-out both; }
+  [data-boot="true"] .row { animation: reveal 80ms steps(10) both; }
 
   .terminal[data-zoom="true"] {
     transform: translate(-19.7%, 14.2%) scale(3.5);
@@ -66,8 +71,16 @@
 
 @keyframes ignite { from { opacity: 0; } to { opacity: 1; } }
 @keyframes blink {
-  0%, 40%, 100% { opacity: 0; }
-  5%, 65% { opacity: 1; }
+  0%, 32%, 70% { opacity: 0; }
+  1%, 49%, 86% { opacity: 1; }
+}
+@keyframes advance {
+  from { transform: translate(0, 0); }
+  to { transform: translate(510px, -24px); }
+}
+@keyframes type {
+  from { transform: translateX(-510px); }
+  to { transform: translateX(0); }
 }
 @keyframes reveal {
   from { clip-path: inset(0 100% 0 0); }
