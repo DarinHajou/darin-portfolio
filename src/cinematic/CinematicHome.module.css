@@ -39,6 +39,13 @@
   height: calc(100% * 480 / 1080);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .viewport[data-visible="turn"] .atmosphere {
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+  }
+}
+
 .scene {
   display: block;
   width: 100%;

@@ -157,7 +157,7 @@ export default function CinematicHome() {
 
   return (
     <main className={styles.stage} data-entry={entry} data-shot={shot}>
-      <div className={styles.viewport}>
+      <div className={styles.viewport} data-visible={visible}>
         <video
           ref={video}
           className={styles.scene}
@@ -181,7 +181,6 @@ export default function CinematicHome() {
             setPlaying(false);
           }}
         />
-        {visible === "idle" && <CloudDrift video={video} />}
         {(["turn", "pushIn"] as const).map((clip) => (
           <video
             key={clip}
@@ -203,6 +202,8 @@ export default function CinematicHome() {
             }}
           />
         ))}
+        {/* Keep the last cloud frame above the turn until the fade completes. */}
+        {(visible === "idle" || visible === "turn") && <CloudDrift video={video} />}
         <img className={styles.clip} src={media.terminal} alt="Illuminated blank terminal"
           style={{ opacity: visible === "terminal" ? 1 : 0 }}
           aria-hidden={visible !== "terminal"} />
