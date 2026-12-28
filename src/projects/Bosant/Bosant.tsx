@@ -9,7 +9,7 @@ function Bosant() {
     >
       <div className={`page-container ${styles.inner}`}>
         <div className={styles.meta}>
-          <Link to={"/"}>
+          <Link to="/#work">
           <p className="label"> ← Back to work</p>
           </Link>
           <p className={styles.workStatus}>Selected Work: 04 / 04</p>

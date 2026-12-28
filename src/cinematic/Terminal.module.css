@@ -1,0 +1,81 @@
+.terminal, .frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.terminal {
+  transform-origin: 69.7% 35.8%;
+}
+
+.frame { pointer-events: none; }
+
+.screen {
+  position: absolute;
+  top: 0;
+  left: calc(850 / 1916 * 100%);
+  width: calc(1000 / 1916 * 100%);
+  height: calc(800 / 1080 * 100%);
+  color: #9aff9d;
+  fill: currentColor;
+}
+
+.screen:focus { outline: none; }
+.screen svg { display: block; width: 100%; height: 100%; }
+
+.screen button {
+  position: absolute;
+  left: 10%;
+  width: 77%;
+  height: 9.88%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.screen button:focus-visible {
+  outline: 1px solid #acffb7;
+  outline-offset: 1px;
+}
+
+.screen button:disabled { cursor: default; }
+
+.title, .row {
+  filter: drop-shadow(0 0 3px #62ff7790);
+}
+
+.row[data-selected="true"] {
+  filter: drop-shadow(0 0 7px #65ff7944);
+}
+
+[data-contact="true"] .row[data-selected="true"] {
+  filter: brightness(1.25) drop-shadow(0 0 12px #7aff9c88);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen[data-boot="true"] { animation: ignite 180ms ease-out both; }
+  .cursor { animation: blink 230ms 150ms steps(1) both; }
+  [data-boot="true"] .title { animation: reveal 175ms 350ms steps(14) both; }
+  [data-boot="true"] .row { animation: reveal 92ms steps(10) both; }
+
+  .terminal[data-zoom="true"] {
+    transform: translate(-19.7%, 14.2%) scale(3.5);
+    transition: transform 480ms cubic-bezier(.53,0,.83,.5);
+  }
+}
+
+@keyframes ignite { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blink {
+  0%, 40%, 100% { opacity: 0; }
+  5%, 65% { opacity: 1; }
+}
+@keyframes reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(-10%); }
+}
+
+/* Bring the glass and the button into reach on a narrow portrait display. */
+@media (orientation: portrait) {
+  .terminal { transform: translate(-19.7%, 14.2%) scale(2.08); }
+  .terminal[data-zoom="true"] { transform: translate(-19.7%, 14.2%) scale(3.5); }
+}

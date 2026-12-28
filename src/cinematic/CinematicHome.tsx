@@ -1,3 +1,5 @@
+import { useLocation, useNavigate } from "react-router-dom";
+import Terminal from "./Terminal";
 import CloudDrift from "./CloudDrift";
 import { useEffect, useRef, useState } from "react";
 import { createIdleMusic } from "./idleMusic";
@@ -7,14 +9,19 @@ import styles from "./CinematicHome.module.css";
 type Shot = "idle" | "turn" | "pushIn" | "terminal";
 
 export default function CinematicHome() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [returning] = useState(() => location.hash === "#work");
+  const initial = returning ? "terminal" : "idle";
+  const [boot, setBoot] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const turn = useRef<HTMLVideoElement>(null);
   const pushIn = useRef<HTMLVideoElement>(null);
   const music = useRef<ReturnType<typeof createIdleMusic> | null>(null);
   const fadeTimer = useRef<number | undefined>(undefined);
-  const active = useRef<Shot>("idle");
-  const [shot, setShot] = useState<Shot>("idle");
-  const [visible, setVisible] = useState<Shot>("idle");
+  const active = useRef<Shot>(initial);
+  const [shot, setShot] = useState<Shot>(initial);
+  const [visible, setVisible] = useState<Shot>(initial);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [autoplay] = useState(() =>
@@ -22,7 +29,7 @@ export default function CinematicHome() {
   );
 
   const [entry, setEntry] = useState<"checking" | "blocked" | "ready">(
-    autoplay ? "checking" : "ready"
+    autoplay && !returning ? "checking" : "ready"
   );
 
   function startMusic() {
@@ -41,7 +48,7 @@ export default function CinematicHome() {
 
   useEffect(() => {
     const element = video.current;
-    if (!element || !autoplay) return;
+    if (!element || !autoplay || returning) return;
     let cancelled = false;
 
     // Prefer audible playback; use muted autoplay if the browser requires it.
@@ -67,7 +74,7 @@ export default function CinematicHome() {
       cancelled = true;
       window.clearTimeout(fallback);
     };
-  }, [autoplay]);
+  }, [autoplay, returning]);
 
   function enterWithSound() {
     const element = video.current;
@@ -88,6 +95,8 @@ export default function CinematicHome() {
 
   function showTerminal() {
     stopMusic();
+    setBoot(true);
+    navigate("#work", { replace: true });
     active.current = "terminal";
     for (const ref of [video, turn, pushIn]) ref.current?.pause();
     setShot("terminal");
@@ -138,6 +147,7 @@ export default function CinematicHome() {
   }
 
   function goBack() {
+    navigate({ hash: "" }, { replace: true });
     if (autoplay) playShot("idle");
     else {
       active.current = "idle";
@@ -157,6 +167,7 @@ export default function CinematicHome() {
 
   return (
     <main className={styles.stage} data-entry={entry} data-shot={shot}>
+      <link rel="preload" as="image" href={media.terminal} />
       <div className={styles.viewport} data-visible={visible}>
         <video
           ref={video}
@@ -204,9 +215,9 @@ export default function CinematicHome() {
         ))}
         {/* Keep the last cloud frame above the turn until the fade completes. */}
         {(visible === "idle" || visible === "turn") && <CloudDrift video={video} />}
-        <img className={styles.clip} src={media.terminal} alt="Illuminated blank terminal"
-          style={{ opacity: visible === "terminal" ? 1 : 0 }}
-          aria-hidden={visible !== "terminal"} />
+        {visible === "terminal" && (
+          <Terminal muted={muted} motion={autoplay} boot={boot} onBack={goBack} />
+        )}
       </div>
       <button
         type="button"

@@ -229,3 +229,20 @@
     transition: opacity 300ms ease, visibility 0s 300ms;
   }
 }
+
+.viewport[data-visible="terminal"] { overflow: hidden; }
+@media (orientation: portrait) {
+  .stage[data-shot="terminal"] .viewport {
+    overflow: visible;
+  }
+  .stage[data-shot="terminal"] {
+    overflow: hidden;
+    gap: 0;
+  }
+  .stage[data-shot="terminal"] .intro { display: none; }
+  .stage[data-shot="terminal"] .controls {
+    position: absolute;
+    top: 1rem;
+    right: 0;
+  }
+}

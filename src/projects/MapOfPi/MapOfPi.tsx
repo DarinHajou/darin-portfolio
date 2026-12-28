@@ -35,7 +35,7 @@ function MapOfPi() {
       <div className={`page-container ${styles.inner}`}>
         <header className={styles.projectHeader}>
           <div className={styles.meta}>
-            <Link to={"/"}>
+            <Link to="/#work">
             <p className="label"> ← Back to work</p>
             </Link>
             <p className={styles.status}>Selected Work: 01 / 04</p>

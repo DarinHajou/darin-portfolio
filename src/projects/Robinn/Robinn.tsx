@@ -36,7 +36,7 @@ function Robinn() {
       <div className={`page-container ${styles.inner}`}>
         <header className={styles.header}>
           <div className={styles.meta}>
-            <Link to={"/"}>
+            <Link to="/#work">
             <p className="label"> ← Back to work</p>
             </Link>
             <p className={styles.status}>Selected Work: 02 / 04</p>

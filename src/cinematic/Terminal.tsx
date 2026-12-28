@@ -1,0 +1,150 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { media } from "./media";
+import PixelText from "./PixelText";
+import styles from "./Terminal.module.css";
+
+const projects = [
+  { name: "Map of Pi", url: "/projects/map-Of-Pi" },
+  { name: "Robinn", url: "/projects/robinn" },
+  { name: "Whispr", url: "/projects/Whispr" },
+  { name: "Bosant", url: "/projects/Bosant" },
+];
+
+type Props = {
+  muted: boolean;
+  boot: boolean;
+  motion: boolean;
+  onBack: () => void;
+};
+
+export default function Terminal({ muted, boot, motion, onBack }: Props) {
+  const navigate = useNavigate();
+  const video = useRef<HTMLVideoElement>(null);
+  const menu = useRef<HTMLElement>(null);
+  const rows = useRef<(HTMLButtonElement | null)[]>([]);
+  const watchdog = useRef<number | undefined>(undefined);
+  const pending = useRef<number | null>(null);
+  const [ready, setReady] = useState(!boot || !motion);
+  const [selected, setSelected] = useState(2);
+  const [pressing, setPressing] = useState(false);
+  const [contact, setContact] = useState(false);
+  const [zoom, setZoom] = useState(false);
+
+  useEffect(() => {
+    if (ready) {
+      menu.current?.focus({ preventScroll: true });
+      return;
+    }
+    const timer = window.setTimeout(() => setReady(true), 1000);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
+
+  useEffect(() => () => {
+    window.clearTimeout(watchdog.current);
+    pending.current = null;
+  }, []);
+
+  function finish() {
+    const index = pending.current;
+    if (index === null) return;
+    window.clearTimeout(watchdog.current);
+    pending.current = null;
+    navigate(projects[index].url);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function choose(index: number) {
+    if (!ready || pending.current !== null) return;
+    pending.current = index;
+    setSelected(index);
+    const clip = video.current;
+    if (!motion || !clip || clip.error) return finish();
+    // A stalled media request should never block access to the project.
+    watchdog.current = window.setTimeout(finish, 7000);
+    setPressing(true);
+    clip.muted = muted;
+    void clip.play().catch(() => {
+      if (pending.current === null || !clip.isConnected) return;
+      clip.muted = true;
+      void clip.play().catch(() => { if (clip.isConnected) finish(); });
+    });
+  }
+
+  return (
+    <div className={styles.terminal} data-zoom={zoom} data-contact={contact}>
+      <img src={media.terminal} className={styles.frame} alt="" />
+      <video ref={video} className={styles.frame} src={media.press}
+        style={{ opacity: pressing ? 1 : 0 }} playsInline muted={muted}
+        preload={motion ? "auto" : "none"} aria-hidden="true"
+        onTimeUpdate={({ currentTarget }) => {
+          if (currentTarget.currentTime >= 1.8) setContact(true);
+          if (currentTarget.currentTime >= 2.22) setZoom(true);
+        }}
+        onEnded={finish} onError={finish} />
+      {/* Coordinates measured in a 1000 x 800 region at (850, 0) of the 1916 x 1080 frame. */}
+      <nav ref={menu} tabIndex={-1} className={styles.screen} aria-label="Selected work" data-boot={!ready}
+        onKeyDown={event => {
+          if (pressing) return;
+          if (event.target === menu.current && ["Enter", " "].includes(event.key)) {
+            event.preventDefault();
+            choose(selected);
+            return;
+          }
+          if (event.key === "Escape") return onBack();
+          if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const count = projects.length;
+          const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1
+            : (selected + (event.key === "ArrowDown" ? 1 : -1) + count) % count;
+          rows.current[next]?.focus({ preventScroll: true });
+        }}>
+        <svg viewBox="0 0 1000 800" aria-hidden="true">
+          <defs>
+            <path id="crt-glass" d="M77 254 Q80 184 118 173 C232 140 652 94 804 100 Q871 100 884 146 C908 231 905 531 884 623 Q877 654 844 660 C721 681 235 681 119 660 Q82 654 77 609 Q58 440 77 254Z" />
+            <radialGradient id="phosphor">
+              <stop stopColor="#061f0b" />
+              <stop offset="1" stopColor="#010804" />
+            </radialGradient>
+            <pattern id="scan" width="6" height="5.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-1.5)">
+              <rect width="6" height="2.5" fill="#000" opacity=".12" />
+              <rect y="3" width="6" height="1" fill="#8cff92" opacity=".045" />
+            </pattern>
+          </defs>
+          <use href="#crt-glass" fill="url(#phosphor)" />
+          {!ready && <rect className={styles.cursor} x="136" y="204" width="30" height="36" />}
+          <g className={styles.title}>
+            <g transform="translate(136 198) skewY(-2.65) scale(.97 .96)"><PixelText text="SELECTED WORK" /></g>
+            <path d="M120 259L851 228v4L120 263Z" />
+          </g>
+          {projects.map(({ name }, i) => (
+            <g key={name} className={styles.row} data-selected={selected === i}
+              style={{ animationDelay: (535 + i * 105) + "ms" }}
+              transform={`translate(126 ${294 + 78.5*i}) skewY(${-2 + i * .54})`}>
+              {selected === i && <rect x="-23" y="-14" width="765" height="69" />}
+              <g fill={selected === i ? "#06220d" : "currentColor"}>
+                <PixelText text={`0${i + 1}`} />
+                <g transform={`translate(121 0) scale(.93 1)`}>
+                  <PixelText text={name} />
+                </g>
+              </g>
+            </g>
+          ))}
+          <use href="#crt-glass" fill="url(#scan)" />
+        </svg>
+        {projects.map(({ name }, i) => (
+          <button key={name} ref={el => { rows.current[i] = el; }}
+            aria-label={name} disabled={!ready || pressing}
+            style={{ top: (274 + 79*i) / 8 + "%" }}
+            onPointerMove={event => {
+              if (event.pointerType === "mouse" && !pressing && ready) {
+                if (menu.current?.contains(document.activeElement)) menu.current.focus({ preventScroll: true });
+                setSelected(i);
+              }
+            }}
+            onFocus={() => setSelected(i)} onClick={() => choose(i)} />
+        ))}
+      </nav>
+    </div>
+  );
+}
