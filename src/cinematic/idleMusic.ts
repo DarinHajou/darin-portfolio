@@ -3,7 +3,7 @@
 export function createIdleMusic() {
   const context = new AudioContext();
   const gain = context.createGain();
-  const musicLevel = 10 ** (9.5 / 20); // +9.5 dB relative to the mastered guitar track
+  const musicLevel = 10 ** (11.5 / 20); // +11.5 dB relative to the mastered guitar track
   gain.gain.value = musicLevel;
   gain.connect(context.destination);
   const controller = new AbortController();

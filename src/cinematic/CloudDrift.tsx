@@ -33,7 +33,7 @@ void main() {
   float edge = min(min(p.x-60.0,1190.0-p.x), lower-p.y);
   float mask = smoothstep(0.0,34.0,edge);
   float cloud = smoothstep(12.0,62.0,depth);
-  float t = time;
+  float t = time * 1.2; // Speed up the clouds without changing the sunrise.
   vec2 wind = vec2(1.0,-0.35) * (6.0*sin(0.145*t + p.y*0.004 - 1.1)
              + 2.5*sin(0.21*t + p.x*0.009 + p.y*0.018));
   wind += swirl(p,vec2(477,310),145.0,0.165*sin(0.135*t));
@@ -43,8 +43,8 @@ void main() {
   vec3 rgb = texture(frame,uv).rgb;
 
   // Confine the warm light to the existing sunrise along the limb.
-  vec2 d = vec2((p.x-305.0-24.0*sin(t*0.16))/125.0, depth/23.0);
-  float glow = exp(-dot(d,d)) * (0.055 + 0.04*sin(t*0.24-0.8));
+  vec2 d = vec2((p.x-305.0-24.0*sin(time*0.16))/125.0, depth/23.0);
+  float glow = exp(-dot(d,d)) * (0.055 + 0.04*sin(time*0.24-0.8));
   rgb += vec3(1.0,0.63,0.24) * glow;
   float alpha = mask * max(cloud,1.0-smoothstep(2.0,6.0,dot(d,d)));
   color = vec4(rgb*alpha,alpha);
