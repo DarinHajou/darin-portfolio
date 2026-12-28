@@ -1,5 +1,6 @@
 import CloudDrift from "./CloudDrift";
 import { useEffect, useRef, useState } from "react";
+import { createIdleMusic } from "./idleMusic";
 import { media } from "./media";
 import styles from "./CinematicHome.module.css";
 
@@ -9,6 +10,8 @@ export default function CinematicHome() {
   const video = useRef<HTMLVideoElement>(null);
   const turn = useRef<HTMLVideoElement>(null);
   const pushIn = useRef<HTMLVideoElement>(null);
+  const music = useRef<ReturnType<typeof createIdleMusic> | null>(null);
+  const fadeTimer = useRef<number | undefined>(undefined);
   const active = useRef<Shot>("idle");
   const [shot, setShot] = useState<Shot>("idle");
   const [visible, setVisible] = useState<Shot>("idle");
@@ -21,6 +24,20 @@ export default function CinematicHome() {
   const [entry, setEntry] = useState<"checking" | "blocked" | "ready">(
     autoplay ? "checking" : "ready"
   );
+
+  function startMusic() {
+    if (active.current !== "idle" || !window.AudioContext) return;
+    music.current ??= createIdleMusic();
+    music.current.resume();
+  }
+
+  function stopMusic() {
+    window.clearTimeout(fadeTimer.current);
+    music.current?.dispose();
+    music.current = null;
+  }
+
+  useEffect(() => stopMusic, []);
 
   useEffect(() => {
     const element = video.current;
@@ -58,9 +75,11 @@ export default function CinematicHome() {
 
     element.muted = false;
     element.volume = 1;
+    startMusic();
     setMuted(false);
     setEntry("ready");
     void element.play().catch(() => {
+      stopMusic();
       element.muted = true;
       setMuted(true);
       void element.play().catch(() => setPlaying(false));
@@ -68,6 +87,7 @@ export default function CinematicHome() {
   }
 
   function showTerminal() {
+    stopMusic();
     active.current = "terminal";
     for (const ref of [video, turn, pushIn]) ref.current?.pause();
     setShot("terminal");
@@ -103,7 +123,18 @@ export default function CinematicHome() {
   function explore() {
     if (active.current !== "idle") return;
     if (!autoplay) showTerminal();
-    else playShot("turn");
+    else {
+      const delay = muted || video.current?.paused ? 0 : music.current?.fadeOut();
+      const beginTurn = () => {
+        stopMusic();
+        playShot("turn");
+      };
+      if (delay) {
+        active.current = "turn";
+        setShot("turn");
+        fadeTimer.current = window.setTimeout(beginTurn, delay);
+      } else beginTurn();
+    }
   }
 
   function goBack() {
@@ -119,6 +150,8 @@ export default function CinematicHome() {
     for (const ref of [video, turn, pushIn]) {
       if (ref.current) ref.current.muted = !muted;
     }
+    if (muted && playing) startMusic();
+    else music.current?.pause();
     setMuted(!muted);
   }
 
@@ -137,11 +170,16 @@ export default function CinematicHome() {
           aria-hidden="true"
           onPlaying={() => {
             if (active.current === "idle") {
+              if (!video.current?.muted) startMusic();
               setVisible("idle");
               setPlaying(true);
             }
           }}
-          onPause={() => setPlaying(false)}
+          onWaiting={() => music.current?.pause()}
+          onPause={() => {
+            music.current?.pause();
+            setPlaying(false);
+          }}
         />
         {visible === "idle" && <CloudDrift video={video} />}
         {(["turn", "pushIn"] as const).map((clip) => (
