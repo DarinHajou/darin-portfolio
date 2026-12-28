@@ -1,0 +1,56 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  --duration: 680ms;
+  animation: cover var(--duration) both;
+}
+
+.overlay svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: top left;
+  animation: expand var(--duration) both;
+}
+
+/* Hold on the lit button, illuminate the glass, then fill the viewport. */
+@keyframes expand {
+  0%, 14% { opacity: 0; transform: var(--start); }
+  35% {
+    opacity: .92;
+    transform: var(--start);
+    animation-timing-function: cubic-bezier(.48, 0, .22, 1);
+  }
+  86% { opacity: 1; }
+  86%, 100% { transform: translate(-20%, -28%) scale(1.46, 1.65); }
+}
+
+@keyframes cover {
+  0%, 35% { background-color: transparent; }
+  90%, 100% { background-color: #080c0a; }
+}
+
+.overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #080c0a;
+  animation: dim var(--duration) both;
+}
+
+@keyframes dim {
+  0%, 45% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.overlay[data-revealing="true"] {
+  background: #080c0a;
+  animation: uncover 240ms ease-out both;
+}
+
+.overlay[data-revealing="true"] svg,
+.overlay[data-revealing="true"]::after { display: none; }
+
+@keyframes uncover { from { opacity: 1; } to { opacity: 0; } }

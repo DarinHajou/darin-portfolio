@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { glassPath, ProjectTransition } from "./projectTransition";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { media } from "./media";
 import PixelText from "./PixelText";
@@ -28,8 +29,7 @@ export default function Terminal({ muted, boot, motion, onBack }: Props) {
   const [ready, setReady] = useState(!boot || !motion);
   const [selected, setSelected] = useState(2);
   const [pressing, setPressing] = useState(false);
-  const [contact, setContact] = useState(false);
-  const [zoom, setZoom] = useState(false);
+  const openProject = useContext(ProjectTransition);
 
   useEffect(() => {
     if (ready) {
@@ -54,6 +54,13 @@ export default function Terminal({ muted, boot, motion, onBack }: Props) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function pressEnded() {
+    const index = pending.current;
+    if (index === null || !menu.current) return finish();
+    window.clearTimeout(watchdog.current);
+    openProject(projects[index].url, menu.current.getBoundingClientRect());
+  }
+
   function choose(index: number) {
     if (!ready || pending.current !== null) return;
     pending.current = index;
@@ -72,16 +79,12 @@ export default function Terminal({ muted, boot, motion, onBack }: Props) {
   }
 
   return (
-    <div className={styles.terminal} data-zoom={zoom} data-contact={contact}>
+    <div className={styles.terminal}>
       <img src={media.terminal} className={styles.frame} alt="" />
       <video ref={video} className={styles.frame} src={media.press}
         style={{ opacity: pressing ? 1 : 0 }} playsInline muted={muted}
         preload={motion ? "auto" : "none"} aria-hidden="true"
-        onTimeUpdate={({ currentTarget }) => {
-          if (currentTarget.currentTime >= 1.8) setContact(true);
-          if (currentTarget.currentTime >= 2.22) setZoom(true);
-        }}
-        onEnded={finish} onError={finish} />
+        onEnded={pressEnded} onError={finish} />
       {/* Coordinates measured in a 1000 x 800 region at (850, 0) of the 1916 x 1080 frame. */}
       <nav ref={menu} tabIndex={-1} className={styles.screen} aria-label="Selected work" data-boot={!ready}
         onKeyDown={event => {
@@ -101,7 +104,7 @@ export default function Terminal({ muted, boot, motion, onBack }: Props) {
         }}>
         <svg viewBox="0 0 1000 800" aria-hidden="true">
           <defs>
-            <path id="crt-glass" d="M77 254 Q80 184 118 173 C232 140 652 94 804 100 Q871 100 884 146 C908 231 905 531 884 623 Q877 654 844 660 C721 681 235 681 119 660 Q82 654 77 609 Q58 440 77 254Z" />
+            <path id="crt-glass" d={glassPath} />
             <radialGradient id="phosphor">
               <stop stopColor="#061f0b" />
               <stop offset="1" stopColor="#010804" />
