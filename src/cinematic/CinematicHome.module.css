@@ -86,11 +86,9 @@
   text-underline-offset: 0.3em;
 }
 
-@media (max-width: 960px) and (orientation: portrait) {
-  .stage { align-content: center; gap: clamp(0.5rem, 3dvh, 2rem); }
-  .intro { grid-area: 2 / 1; margin: 0 var(--page-gutter); }
-}
 
+
+.controls svg { display: none; }
 .controls {
   position: absolute;
   top: 1rem;
@@ -110,7 +108,77 @@
   border-color: var(--gold);
 }
 @media (max-width: 960px) and (orientation: portrait) {
-  .controls { position: static; grid-area: 3 / 1; margin-inline: var(--page-gutter); }
+
+  .stage {
+    --control-offset: max(3dvh, env(safe-area-inset-bottom));
+    --frame-height: calc(var(--frame-width) * 1080 / 1916);
+  }
+
+  /* Extend only the cabin beyond the fixed video frame. */
+  .stage::before, .stage::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: calc((100% - var(--frame-height)) / 2 + 1px);
+    background-size: 100% 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .stage::before {
+    top: 0;
+    background-image: url("/media/astronaut/cabin-ceiling.webp");
+  }
+  .stage::after {
+    bottom: 0;
+    background-image: url("/media/astronaut/cabin-floor.webp");
+  }
+  .stage:is([data-shot="pushIn"], [data-shot="terminal"])::before,
+  .stage:is([data-shot="pushIn"], [data-shot="terminal"])::after {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stage::before, .stage::after { transition: opacity 450ms ease; }
+  }
+
+  .intro {
+    position: absolute;
+    align-self: stretch;
+    inset: calc(50% - var(--frame-height) * 0.36) 0 0;
+    margin: 0;
+    padding-left: 8.4vw;
+    font-size: clamp(0.6875rem, 3vw, 1rem);
+    line-height: 1.3;
+  }
+  .intro h1 { font-size: clamp(1rem, 4.6vw, 1.75rem); }
+  .intro button {
+    position: absolute;
+    bottom: calc(var(--control-offset) + 44px + clamp(4px, 2dvh, 24px));
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    white-space: nowrap;
+    font-size: clamp(1rem, 4.5vw, 1.25rem);
+    text-shadow: 0 1px 5px #000;
+  }
+  .intro button span { color: var(--gold); }
+  .stage:not([data-shot="terminal"]) .controls {
+    top: auto;
+    bottom: var(--control-offset);
+    inset-inline: 0;
+    justify-content: center;
+    z-index: 1;
+  }
+  .stage[data-shot="idle"] .controls button {
+    width: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #06090d88;
+  }
+  .controls span { display: none; }
+  .controls svg { display: block; }
+
 }
 
 .stage:not([data-entry="ready"]) :is(.intro, .controls) {

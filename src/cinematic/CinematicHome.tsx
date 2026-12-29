@@ -243,10 +243,19 @@ export default function CinematicHome() {
       <div className={styles.controls}>
         {shot === "idle" ? (
           <>
-            <button onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
-              {playing ? "Pause" : "Play"}
+            <button aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
+              <span>{playing ? "Pause" : "Play"}</span>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d={playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M6 3v18l14-9z"} />
+              </svg>
             </button>
-            <button onClick={toggleSound}>{muted ? "Enable sound" : "Mute"}</button>
+            <button aria-label={muted ? "Enable sound" : "Mute"} onClick={toggleSound}>
+              <span>{muted ? "Enable sound" : "Mute"}</span>
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                <path d="M2 9h4l6-5v16l-6-5H2z" />
+                <path d={muted ? "M16 9l6 6m0-6-6 6" : "M16 8q4 4 0 8m3-11q7 7 0 14"} />
+              </svg>
+            </button>
           </>
         ) : shot === "terminal" ? (
           <button onClick={goBack}>Back</button>
