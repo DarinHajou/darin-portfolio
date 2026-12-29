@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import Terminal from "./Terminal";
+import SceneMenu from "./SceneMenu";
 import CloudDrift from "./CloudDrift";
 import { useEffect, useRef, useState } from "react";
 import { createIdleMusic } from "./idleMusic";
@@ -168,6 +169,10 @@ export default function CinematicHome() {
   return (
     <main className={styles.stage} data-entry={entry} data-shot={shot}>
       <link rel="preload" as="image" href={media.terminal} />
+      <SceneMenu onWork={() => {
+        setEntry("ready");
+        if (active.current !== "terminal") showTerminal();
+      }} />
       <div className={styles.viewport} data-visible={visible}>
         <video
           ref={video}
