@@ -5,6 +5,7 @@ import CloudDrift from "./CloudDrift";
 import { useEffect, useRef, useState } from "react";
 import { createIdleMusic } from "./idleMusic";
 import { media } from "./media";
+import { syncCabinLighting } from "./cabinLighting";
 import styles from "./CinematicHome.module.css";
 
 type Shot = "idle" | "turn" | "pushIn" | "terminal";
@@ -76,6 +77,13 @@ export default function CinematicHome() {
       window.clearTimeout(fallback);
     };
   }, [autoplay, returning]);
+
+  useEffect(() => {
+    const idle = video.current;
+    if (visible === "idle" && idle?.parentElement) {
+      return syncCabinLighting(idle, idle.parentElement);
+    }
+  }, [visible]);
 
   // Follow the video clock so buffering and frame drops cannot desync the cabin.
   useEffect(() => {

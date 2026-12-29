@@ -152,11 +152,13 @@
     bottom: calc(100% - 1px);
     transform-origin: 95% bottom;
     background-image: url("/media/astronaut/cabin-ceiling.webp");
+    filter: brightness(var(--ceiling-light, 100%));
   }
   .viewport::after {
     top: calc(100% - 1px);
     transform-origin: 95% top;
     background-image: url("/media/astronaut/cabin-floor.webp");
+    filter: brightness(var(--floor-light, 100%));
   }
 
   .viewport[data-visible="terminal"]::before,
