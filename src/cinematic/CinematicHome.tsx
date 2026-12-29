@@ -3,7 +3,7 @@ import Terminal from "./Terminal";
 import SceneMenu from "./SceneMenu";
 import CloudDrift from "./CloudDrift";
 import { useEffect, useRef, useState } from "react";
-import { createIdleMusic } from "./idleMusic";
+import { balanceIdleAudio, createIdleMusic } from "./idleMusic";
 import { media } from "./media";
 import { syncCabinLighting } from "./cabinLighting";
 import styles from "./CinematicHome.module.css";
@@ -20,6 +20,7 @@ export default function CinematicHome() {
   const turn = useRef<HTMLVideoElement>(null);
   const pushIn = useRef<HTMLVideoElement>(null);
   const music = useRef<ReturnType<typeof createIdleMusic> | null>(null);
+  const idleAudio = useRef<ReturnType<typeof balanceIdleAudio> | null>(null);
   const fadeTimer = useRef<number | undefined>(undefined);
   const active = useRef<Shot>(initial);
   const [shot, setShot] = useState<Shot>(initial);
@@ -47,6 +48,15 @@ export default function CinematicHome() {
   }
 
   useEffect(() => stopMusic, []);
+
+  useEffect(() => {
+    if (visible !== "idle" || !video.current) return;
+    idleAudio.current = balanceIdleAudio(video.current);
+    return () => {
+      idleAudio.current?.dispose();
+      idleAudio.current = null;
+    };
+  }, [visible]);
 
   useEffect(() => {
     const element = video.current;
@@ -111,7 +121,6 @@ export default function CinematicHome() {
     if (!element) return;
 
     element.muted = false;
-    element.volume = 1;
     startMusic();
     setMuted(false);
     setEntry("ready");
@@ -169,6 +178,7 @@ export default function CinematicHome() {
         playShot("turn");
       };
       if (delay) {
+        idleAudio.current?.fadeOut();
         active.current = "turn";
         setShot("turn");
         fadeTimer.current = window.setTimeout(beginTurn, delay);
@@ -215,12 +225,12 @@ export default function CinematicHome() {
           aria-hidden="true"
           onPlaying={() => {
             if (active.current === "idle") {
+              // A video loop or brief buffering must not interrupt the independent guitar loop.
               if (!video.current?.muted) startMusic();
               setVisible("idle");
               setPlaying(true);
             }
           }}
-          onWaiting={() => music.current?.pause()}
           onPause={() => {
             music.current?.pause();
             setPlaying(false);
