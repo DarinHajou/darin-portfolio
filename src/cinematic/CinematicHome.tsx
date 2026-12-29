@@ -77,6 +77,27 @@ export default function CinematicHome() {
     };
   }, [autoplay, returning]);
 
+  // Follow the video clock so buffering and frame drops cannot desync the cabin.
+  useEffect(() => {
+    const clip = pushIn.current;
+    const frame = clip?.parentElement;
+    if (visible !== "pushIn" || !clip || !frame) return;
+    let raf = 0;
+    function update(player: HTMLVideoElement, viewport: HTMLElement) {
+      if (player.duration > 0) {
+        const t = Math.min(1, player.currentTime / player.duration);
+        const progress = t * t * (3 - 2 * t);
+        viewport.style.setProperty("--push", String(progress));
+      }
+      raf = requestAnimationFrame(() => update(player, viewport));
+    }
+    update(clip, frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      frame.style.removeProperty("--push");
+    };
+  }, [visible]);
+
   function enterWithSound() {
     const element = video.current;
     if (!element) return;

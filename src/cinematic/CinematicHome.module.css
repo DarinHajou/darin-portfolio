@@ -137,32 +137,48 @@
 .controls span { display: none; }
 
 @media (orientation: portrait) {
-  /* Extend only the cabin beyond the fixed video frame. */
-  .stage::before, .stage::after {
+  .stage { overflow: clip; }
+  .viewport { isolation: isolate; }
+  .viewport::before, .viewport::after {
     content: "";
     position: absolute;
     inset-inline: 0;
-    height: calc((100% - var(--frame-height)) / 2 + 1px);
+    height: calc((100dvh - var(--frame-height)) / 2 + 1px);
     background-size: 100% 100%;
     pointer-events: none;
     z-index: -1;
   }
-  .stage::before {
-    top: 0;
+  .viewport::before {
+    bottom: calc(100% - 1px);
+    transform-origin: 95% bottom;
     background-image: url("/media/astronaut/cabin-ceiling.webp");
   }
-  .stage::after {
-    bottom: 0;
+  .viewport::after {
+    top: calc(100% - 1px);
+    transform-origin: 95% top;
     background-image: url("/media/astronaut/cabin-floor.webp");
   }
-  .stage:is([data-shot="pushIn"], [data-shot="terminal"])::before,
-  .stage:is([data-shot="pushIn"], [data-shot="terminal"])::after {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .stage::before, .stage::after { transition: opacity 450ms ease; }
-  }
 
+  .viewport[data-visible="terminal"]::before,
+  .viewport[data-visible="terminal"]::after { content: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Initially keep the right edge in frame, then center the CRT.
+       End at the same scale and focal point as the interactive terminal. */
+    .viewport[data-visible="pushIn"] {
+      --push: 0;
+      --pan: calc(var(--push) * var(--push) * var(--push));
+      transform: translate(
+        calc(-54% * var(--push) + 13.024% * var(--pan)),
+        calc(29.536% * var(--pan))
+      ) scale(calc(1 + 1.08 * var(--push)));
+    }
+    .viewport[data-visible="pushIn"]::before,
+    .viewport[data-visible="pushIn"]::after {
+      transform: scale(calc(1 + 1.6 * var(--push)));
+      opacity: clamp(0, 1.1 - 1.55 * var(--push), 1);
+    }
+  }
 
   .intro {
     padding-top: max(56px, (100dvh - var(--frame-height)) * 0.32 - 1.4rem);

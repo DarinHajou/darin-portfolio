@@ -46,8 +46,8 @@ function Contact() {
               <span aria-hidden="true">&gt;</span> Open channel
             </p>
 
-            <a className={styles.email} href="mailto:darinhjou@gmail.com">
-              DarinHajou@gmail.com
+            <a className={styles.email} href="mailto:darinhajou@gmail.com">
+              darinhajou@gmail.com
               <span aria-hidden="true">↗</span>
             </a>
           </div>
