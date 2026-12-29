@@ -135,10 +135,44 @@
   background: #06090d88;
 }
 .controls span { display: none; }
+.zoomOptions { display: none; }
 
 @media (orientation: portrait) {
   .stage { overflow: clip; }
-  .viewport { isolation: isolate; }
+  .zoomOptions {
+    position: absolute;
+    z-index: 1;
+    top: max(2dvh, env(safe-area-inset-top));
+    left: max(3vw, env(safe-area-inset-left));
+    display: flex;
+    border-radius: 1.5rem;
+    background: #06090dcc;
+    box-shadow: inset 0 0 0 1px #fff0d433;
+  }
+  .zoomOptions button {
+    min-height: 44px;
+    min-width: 54px;
+    background: transparent;
+    color: var(--ink);
+    border: 0;
+    border-radius: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .zoomOptions button[aria-pressed="true"] {
+    background: #ffc57e29;
+    color: var(--gold);
+    box-shadow: inset 0 0 0 1px #ffc57e80;
+  }
+
+  .viewport { isolation: isolate; --extra: 0; }
+  .viewport[data-zoom="110"] { --extra: 0.1; }
+  .viewport[data-zoom="115"] { --extra: 0.15; }
+
+  /* Anchor at 80% across the cabin to retain the CRT and the spark source. */
+  .viewport:is([data-visible="idle"], [data-visible="turn"]):not([data-zoom="100"]) {
+    transform: translateX(calc(-30% * var(--extra))) scale(calc(1 + var(--extra)));
+  }
   .viewport::before, .viewport::after {
     content: "";
     position: absolute;
@@ -169,11 +203,13 @@
        End at the same scale and focal point as the interactive terminal. */
     .viewport[data-visible="pushIn"] {
       --push: 0;
+      /* Blend the starting crop out as the camera approaches the shared CRT view. */
+      --crop: calc(var(--extra) * (1 - var(--push)));
       --pan: calc(var(--push) * var(--push) * var(--push));
       transform: translate(
-        calc(-54% * var(--push) + 13.024% * var(--pan)),
+        calc(-30% * var(--crop) - 54% * var(--push) + 13.024% * var(--pan)),
         calc(29.536% * var(--pan))
-      ) scale(calc(1 + 1.08 * var(--push)));
+      ) scale(calc(1 + var(--crop) + 1.08 * var(--push)));
     }
     .viewport[data-visible="pushIn"]::before,
     .viewport[data-visible="pushIn"]::after {

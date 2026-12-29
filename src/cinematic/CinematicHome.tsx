@@ -15,6 +15,7 @@ export default function CinematicHome() {
   const navigate = useNavigate();
   const [returning] = useState(() => location.hash === "#work");
   const initial = returning ? "terminal" : "idle";
+  const [zoom, setZoom] = useState(100);
   const [boot, setBoot] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const turn = useRef<HTMLVideoElement>(null);
@@ -212,7 +213,7 @@ export default function CinematicHome() {
         setEntry("ready");
         if (active.current !== "terminal") showTerminal();
       }} />
-      <div className={styles.viewport} data-visible={visible}>
+      <div className={styles.viewport} data-visible={visible} data-zoom={zoom}>
         <video
           ref={video}
           className={styles.scene}
@@ -284,6 +285,16 @@ export default function CinematicHome() {
         <p>Frontend Developer · Product Builder</p>
         <button type="button" onClick={explore} disabled={shot !== "idle"}>Explore my work <span aria-hidden="true">→</span></button>
       </div>
+      {entry === "ready" && shot === "idle" && (
+        <div className={styles.zoomOptions} role="group" aria-label="Compare portrait framing">
+          {[100, 110, 115].map(percent => (
+            <button key={percent} type="button" aria-pressed={zoom === percent}
+              onClick={() => setZoom(percent)}>
+              {percent}%
+            </button>
+          ))}
+        </div>
+      )}
       <div className={styles.controls}>
         {shot === "idle" ? (
           <>
