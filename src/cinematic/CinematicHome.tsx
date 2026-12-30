@@ -272,7 +272,7 @@ function Sequence({ mobile }: { mobile: boolean }) {
           />
         ))}
         {/* Keep the last cloud frame above the turn until the fade completes. */}
-        {!mobile && (visible === "idle" || visible === "turn") && <CloudDrift video={video} />}
+        {(visible === "idle" || visible === "turn") && <CloudDrift video={video} mobile={mobile} />}
         {visible === "terminal" && (
           <Terminal mobile={mobile} muted={muted} motion={autoplay} boot={boot} onBack={goBack} />
         )}

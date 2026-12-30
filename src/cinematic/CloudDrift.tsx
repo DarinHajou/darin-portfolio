@@ -7,14 +7,14 @@ void main() {
   gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-const fragment = `#version 300 es
+const shared = `#version 300 es
 precision highp float;
 uniform sampler2D frame;
 uniform float time;
 uniform float strength;
 out vec4 color;
 
-// Local coordinates in the 1200 x 480 window crop, measured from top left.
+// Coordinates are local to each window crop, measured from the top left.
 vec2 swirl(vec2 p, vec2 center, float radius, float angle) {
   // Project the storm into the tilted, foreshortened plane of the planet.
   mat2 tilt = mat2(0.936, 0.352, -0.352, 0.936);
@@ -25,6 +25,33 @@ vec2 swirl(vec2 p, vec2 center, float radius, float angle) {
   return transpose(tilt) * (offset * scale);
 }
 
+`;
+
+const portraitFragment = shared + `
+void main() {
+  // 660 x 420 crop of the 1080 x 1916 portrait video.
+  vec2 p = vec2(gl_FragCoord.x, 420.0 - gl_FragCoord.y);
+  float horizon = 280.0 - 0.57*p.x + 0.00031*p.x*p.x;
+  float cloud = smoothstep(9.0, 48.0, p.y - horizon);
+
+  // Feather into the original video before the sill, hand, shoulder and visor.
+  float lower = 386.0 - 34.0*smoothstep(295.0, 370.0, p.x)
+                      - 114.0*smoothstep(408.0, 535.0, p.x);
+  float edge = min(min(p.x - 32.0, 646.0 - p.x), lower - p.y);
+  float helmet = length((p - vec2(591,224)) / vec2(87,94));
+  float mask = cloud * smoothstep(0.0, 35.0, edge) * smoothstep(1.0, 1.27, helmet);
+
+  float t = time * 2.15;
+  vec2 wind = vec2(1.0,-0.4) * (6.0*sin(0.16*t + p.y*0.006 - 1.3)
+                             + 2.0*sin(0.23*t + p.x*0.012 + p.y*0.02));
+  wind += swirl(p, vec2(220,224), 115.0, 0.43*sin(0.16*t));
+  wind += swirl(p, vec2(387,277),  78.0,-0.36*sin(0.19*t + 0.5));
+  wind += swirl(p, vec2(574,117),  65.0, 0.30*sin(0.18*t - 0.4));
+  vec2 uv = (vec2(110,780) + p - mask*wind*strength) / vec2(1080,1916);
+  color = vec4(texture(frame,uv).rgb * mask, mask);
+}`;
+
+const landscapeFragment = shared + `
 void main() {
   vec2 p = vec2(gl_FragCoord.x, 480.0 - gl_FragCoord.y);
   float horizon = 444.0 - 0.503*p.x + 0.000146*p.x*p.x;
@@ -33,7 +60,7 @@ void main() {
   float edge = min(min(p.x-60.0,1190.0-p.x), lower-p.y);
   float mask = smoothstep(0.0,34.0,edge);
   float cloud = smoothstep(12.0,62.0,depth);
-  float t = time * 1.2; // Speed up the clouds without changing the sunrise.
+  float t = time * 1.38; // Speed up the clouds without changing the sunrise.
   vec2 wind = vec2(1.0,-0.35) * (6.0*sin(0.145*t + p.y*0.004 - 1.1)
              + 2.5*sin(0.21*t + p.x*0.009 + p.y*0.018));
   wind += swirl(p,vec2(477,310),145.0,0.165*sin(0.135*t));
@@ -50,7 +77,8 @@ void main() {
   color = vec4(rgb*alpha,alpha);
 }`;
 
-function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, strength: number) {
+function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, strength: number, mobile: boolean) {
+  const fragment = mobile ? portraitFragment : landscapeFragment;
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
   if (!gl) return;
   const program = gl.createProgram();
@@ -89,7 +117,7 @@ function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, stre
   };
 }
 
-export default function CloudDrift({ video }: { video: RefObject<HTMLVideoElement | null> }) {
+export default function CloudDrift({ video, mobile }: { video: RefObject<HTMLVideoElement | null>; mobile: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -117,7 +145,7 @@ export default function CloudDrift({ video }: { video: RefObject<HTMLVideoElemen
       cancelAnimationFrame(id);
       surface.hidden = motion.matches;
       if (motion.matches || document.hidden || player.paused || player.readyState < 2) return;
-      renderer ??= createRenderer(surface, player, strength);
+      renderer ??= createRenderer(surface, player, strength, mobile);
       if (!renderer) return;
       last = performance.now();
       renderer.draw(seconds);
@@ -137,7 +165,7 @@ export default function CloudDrift({ video }: { video: RefObject<HTMLVideoElemen
       document.removeEventListener("visibilitychange", sync);
       renderer?.dispose();
     };
-  }, [video]);
+  }, [video, mobile]);
 
-  return <canvas ref={canvas} className={styles.atmosphere} width={1200} height={480} aria-hidden="true" />;
+  return <canvas ref={canvas} className={styles.atmosphere} width={mobile ? 660 : 1200} height={mobile ? 420 : 480} aria-hidden="true" />;
 }

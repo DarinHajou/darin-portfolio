@@ -412,13 +412,23 @@
   aspect-ratio: 1080 / 1916;
   mask-image: linear-gradient(transparent, black 9%, black 90%, transparent);
 }
+.stage[data-mobile="true"] .atmosphere {
+  left: calc(110 / 1080 * 100%);
+  top: calc(780 / 1916 * 100%);
+  width: calc(660 / 1080 * 100%);
+  height: calc(420 / 1916 * 100%);
+}
 .stage[data-mobile="true"] .intro {
-  padding-top: max(58px, 13dvh);
-  font-size: clamp(.8rem, 3.5vw, 1rem);
+  /* Position the text within the ceiling and floor of the centered video. */
+  padding-top: max(58px, 50dvh - var(--frame-width) * .62);
+  font-size: clamp(.875rem, 3.85vw, 1.125rem);
   background: linear-gradient(#030406 0%, transparent 19%, transparent 76%, #030406 100%);
 }
-.stage[data-mobile="true"] .intro h1 { font-size: clamp(1.125rem, 5vw, 1.65rem); }
+.stage[data-mobile="true"] .intro h1 {
+  font-size: clamp(1.5rem, 6.8vw, 2.1rem);
+  font-weight: 600;
+}
 .stage[data-mobile="true"] .intro button {
-  bottom: max(13dvh, calc(var(--control-offset) + 54px));
+  bottom: max(50dvh - var(--frame-width) * .74, var(--control-offset) + 54px);
 }
 .stage[data-mobile="true"] .entrance { padding-top: 0; }
