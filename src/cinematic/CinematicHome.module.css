@@ -439,11 +439,17 @@
   }
 }
 
-/* Fill wide phone screens without distorting the scene. Limit the crop
-   on very short viewports so the CRT menu stays within reach. */
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
+  /* Match the scene while the browser toolbar is visible. */
+  body:has(.stage) {
+    min-height: 100dvh;
+  }
+}
+
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) and (min-aspect-ratio: 16/9) {
   .stage {
-    --frame-width: min(100vw, 275dvh);
+    /* Scale the previous crop to 80%, stopping at the full frame. */
+    --frame-width: clamp(100dvh * 1916 / 1080, 80vw, 220dvh);
     height: 100dvh;
     grid-template-rows: minmax(0, 1fr);
     overflow: clip;
