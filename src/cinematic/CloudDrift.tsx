@@ -11,6 +11,7 @@ const shared = `#version 300 es
 precision highp float;
 uniform sampler2D frame;
 uniform float time;
+uniform float cloudTime;
 uniform float strength;
 out vec4 color;
 
@@ -61,7 +62,7 @@ void main() {
   float edge = min(min(p.x-60.0,1190.0-p.x), lower-p.y);
   float mask = smoothstep(0.0,34.0,edge);
   float cloud = smoothstep(12.0,62.0,depth);
-  float t = time * 1.38; // Speed up the clouds without changing the sunrise.
+  float t = cloudTime * 1.38;
   vec2 wind = vec2(1.0,-0.35) * (6.0*sin(0.145*t + p.y*0.004 - 1.1)
              + 2.5*sin(0.21*t + p.x*0.009 + p.y*0.018));
   wind += swirl(p,vec2(477,310),145.0,0.165*sin(0.135*t));
@@ -100,6 +101,7 @@ function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, stre
   gl.useProgram(program);
   gl.uniform1f(gl.getUniformLocation(program, "strength"), strength);
   const time = gl.getUniformLocation(program, "time");
+  const cloudTime = gl.getUniformLocation(program, "cloudTime");
   const texture = gl.createTexture();
   if (!texture) { gl.deleteProgram(program); return; }
   gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -107,8 +109,9 @@ function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, stre
   // The camera is locked. Sample once so the wind can outlast the video loop.
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
   return {
-    draw(seconds: number) {
+    draw(seconds: number, cloudSeconds: number) {
       gl.uniform1f(time, seconds);
+      if (cloudTime) gl.uniform1f(cloudTime, cloudSeconds);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose() {
@@ -128,15 +131,20 @@ export default function CloudDrift({ video, mobile }: { video: RefObject<HTMLVid
     if (!surface || !player || mode === "off") return;
     const strength = mode === "normal" ? 1 : 1.3;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const landscapePhone = matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 540px)");
     let renderer: ReturnType<typeof createRenderer>;
     let seconds = 0;
+    let cloudSeconds = 0;
     let last = 0;
     let id = 0;
 
     function tick(now: number) {
       if (now - last >= 1000 / 24) {
-        seconds += Math.min(now - last, 100) / 1000;
-        renderer?.draw(seconds);
+        const elapsed = Math.min(now - last, 100) / 1000;
+        seconds += elapsed;
+        // Keep the sunrise on its original clock and avoid jumps on resize.
+        cloudSeconds += elapsed * (landscapePhone.matches ? 1.2 : 1);
+        renderer?.draw(seconds, cloudSeconds);
         last = now;
       }
       id = requestAnimationFrame(tick);
@@ -149,7 +157,7 @@ export default function CloudDrift({ video, mobile }: { video: RefObject<HTMLVid
       renderer ??= createRenderer(surface, player, strength, mobile);
       if (!renderer) return;
       last = performance.now();
-      renderer.draw(seconds);
+      renderer.draw(seconds, cloudSeconds);
       id = requestAnimationFrame(tick);
     };
 

@@ -161,6 +161,9 @@
     margin-inline: auto;
     width: fit-content;
   }
+}
+
+@media (width < 600px), (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
   .stage[data-shot="idle"] .controls button {
     width: 44px;
     padding: 0;
@@ -169,6 +172,7 @@
     border-radius: 50%;
     background: #06090d88;
   }
+  .controls svg { display: block; }
   .controls span { display: none; }
 }
 
