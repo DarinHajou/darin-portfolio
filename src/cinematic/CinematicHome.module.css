@@ -438,3 +438,18 @@
     filter: none;
   }
 }
+
+/* Fill wide phone screens without distorting the scene. Limit the crop
+   on very short viewports so the CRT menu stays within reach. */
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) and (min-aspect-ratio: 16/9) {
+  .stage {
+    --frame-width: min(100vw, 275dvh);
+    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: clip;
+  }
+
+  .viewport {
+    top: calc((var(--frame-height) - 100dvh) * .08);
+  }
+}
