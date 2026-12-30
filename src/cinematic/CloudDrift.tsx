@@ -15,10 +15,10 @@ uniform float strength;
 out vec4 color;
 
 // Coordinates are local to each window crop, measured from the top left.
-vec2 swirl(vec2 p, vec2 center, float radius, float angle) {
+vec2 swirl(vec2 p, vec2 center, float radius, float angle, float aspect) {
   // Project the storm into the tilted, foreshortened plane of the planet.
   mat2 tilt = mat2(0.936, 0.352, -0.352, 0.936);
-  vec2 scale = vec2(radius, radius * 0.32);
+  vec2 scale = vec2(radius, radius * aspect);
   vec2 q = tilt * (p - center) / scale;
   float a = angle * exp(-dot(q,q));
   vec2 offset = mat2(cos(a)-1.0, sin(a), -sin(a), cos(a)-1.0) * q;
@@ -44,14 +44,20 @@ void main() {
   float t = time * 2.15;
   vec2 wind = vec2(1.0,-0.4) * (6.0*sin(0.16*t + p.y*0.006 - 1.3)
                              + 2.0*sin(0.23*t + p.x*0.012 + p.y*0.02));
-  wind += swirl(p, vec2(220,224), 115.0, 0.43*sin(0.16*t));
-  wind += swirl(p, vec2(387,277),  78.0,-0.36*sin(0.19*t + 0.5));
-  wind += swirl(p, vec2(574,117),  65.0, 0.30*sin(0.18*t - 0.4));
+  // Increase rotation independently of the slow drift across the window.
+  float spin = time * 3.05;
+  wind += swirl(p, vec2(220,224), 115.0, 0.58*sin(0.16*spin), 0.50);
+  wind += swirl(p, vec2(387,277),  78.0,-0.48*sin(0.19*spin + 0.5), 0.50);
+  wind += swirl(p, vec2(574,117),  65.0, 0.40*sin(0.18*spin - 0.4), 0.46);
   vec2 uv = (vec2(110,780) + p - mask*wind*strength) / vec2(1080,1916);
   color = vec4(texture(frame,uv).rgb * mask, mask);
 }`;
 
 const landscapeFragment = shared + `
+vec2 swirl(vec2 p, vec2 center, float radius, float angle) {
+  return swirl(p, center, radius, angle, 0.32);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, 480.0 - gl_FragCoord.y);
   float horizon = 444.0 - 0.503*p.x + 0.000146*p.x*p.x;
