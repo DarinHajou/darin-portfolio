@@ -13,10 +13,10 @@ export default function ProjectReveal({ children }: { children: ReactNode }) {
     url: string;
     sourceKey: string;
     start: string;
-    glass: string;
+    glass: string | null;
   } | null>(null);
 
-  function open(url: string, screen: DOMRect, glass: string) {
+  function open(url: string, screen: DOMRect, glass: string | null) {
     const { clientWidth, clientHeight } = document.documentElement;
     const start = `translate(${screen.left}px, ${screen.top}px) scale(${screen.width / clientWidth}, ${screen.height / clientHeight})`;
     setTransition({ url, sourceKey: location.key, start, glass });
@@ -28,6 +28,7 @@ export default function ProjectReveal({ children }: { children: ReactNode }) {
       {children}
       {transition && createPortal(
         <div className={styles.overlay} aria-hidden="true"
+          data-zoom={transition.glass === null}
           data-revealing={!!revealing}
           onAnimationEnd={event => {
             if (event.target !== event.currentTarget || event.nativeEvent.pseudoElement) return;
@@ -37,7 +38,7 @@ export default function ProjectReveal({ children }: { children: ReactNode }) {
               window.scrollTo({ top: 0, behavior: "instant" });
             }
           }}>
-          <svg viewBox="0 0 1000 800" preserveAspectRatio="none"
+          {transition.glass && <svg viewBox="0 0 1000 800" preserveAspectRatio="none"
             style={{ "--start": transition.start } as CSSProperties}>
             <defs>
               <radialGradient id="crt-bloom">
@@ -51,7 +52,7 @@ export default function ProjectReveal({ children }: { children: ReactNode }) {
             </defs>
             <path d={transition.glass} fill="url(#crt-bloom)" />
             <path d={transition.glass} fill="url(#bloom-lines)" />
-          </svg>
+          </svg>}
         </div>, document.body
       )}
     </ProjectTransition.Provider>

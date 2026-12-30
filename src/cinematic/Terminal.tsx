@@ -36,6 +36,7 @@ export default function Terminal({ mobile, muted, boot, motion, onBack }: Props)
   const pending = useRef<number | null>(null);
   const [ready, setReady] = useState(!boot || !motion);
   const [selected, setSelected] = useState(2);
+  const [zooming, setZooming] = useState(false);
   const [pressing, setPressing] = useState(false);
   const openProject = useContext(ProjectTransition);
 
@@ -66,7 +67,8 @@ export default function Terminal({ mobile, muted, boot, motion, onBack }: Props)
     const index = pending.current;
     if (index === null || !menu.current) return finish();
     window.clearTimeout(watchdog.current);
-    openProject(projects[index].url, menu.current.getBoundingClientRect(), glass);
+    if (mobile) setZooming(true);
+    openProject(projects[index].url, menu.current.getBoundingClientRect(), mobile ? null : glass);
   }
 
   function choose(index: number) {
@@ -87,7 +89,7 @@ export default function Terminal({ mobile, muted, boot, motion, onBack }: Props)
   }
 
   return (
-    <div className={styles.terminal} data-mobile={mobile}>
+    <div className={styles.terminal} data-mobile={mobile} data-zooming={zooming}>
       <img src={media.terminal} className={styles.frame} alt="" />
       <video ref={video} className={styles.frame} src={media.press}
         poster={mobile ? media.terminal : undefined} style={{ opacity: pressing ? 1 : 0 }} playsInline muted={muted}

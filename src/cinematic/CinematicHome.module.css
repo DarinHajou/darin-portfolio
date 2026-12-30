@@ -54,7 +54,7 @@
   height: 100%;
 }
 
-@media (orientation: landscape) and (width > 960px) {
+@media (width >= 600px) {
   .intro {
     grid-area: 1 / 1;
     align-self: center;
@@ -96,7 +96,16 @@
   .controls svg { display: none; }
 }
 
-@media (orientation: portrait), (max-width: 960px) {
+@media (width >= 600px) and (width <= 960px) {
+  .intro {
+    margin-bottom: calc(var(--frame-width) * .165);
+    font-size: clamp(.8rem, 1.8vw, 1rem);
+  }
+  .intro h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); }
+  .intro button { margin-top: .25em; }
+}
+
+@media (width < 600px) {
   .intro {
     position: absolute;
     inset: 0;
@@ -180,44 +189,9 @@
 .controls button:hover, .controls button:focus-visible {
   border-color: var(--gold);
 }
-.zoomOptions { display: none; }
-
-@media (orientation: portrait) and (width > 960px) {
+@media (orientation: portrait) and (width >= 600px) {
   .stage { overflow: clip; }
-  .zoomOptions {
-    position: absolute;
-    z-index: 1;
-    top: max(2dvh, env(safe-area-inset-top));
-    left: max(3vw, env(safe-area-inset-left));
-    display: flex;
-    border-radius: 1.5rem;
-    background: #06090dcc;
-    box-shadow: inset 0 0 0 1px #fff0d433;
-  }
-  .zoomOptions button {
-    min-height: 44px;
-    min-width: 54px;
-    background: transparent;
-    color: var(--ink);
-    border: 0;
-    border-radius: inherit;
-    font-size: 0.8125rem;
-    cursor: pointer;
-  }
-  .zoomOptions button[aria-pressed="true"] {
-    background: #ffc57e29;
-    color: var(--gold);
-    box-shadow: inset 0 0 0 1px #ffc57e80;
-  }
-
-  .viewport { isolation: isolate; --extra: 0; }
-  .viewport[data-zoom="110"] { --extra: 0.1; }
-  .viewport[data-zoom="115"] { --extra: 0.15; }
-
-  /* Anchor at 80% across the cabin to retain the CRT and the spark source. */
-  .viewport:is([data-visible="idle"], [data-visible="turn"]):not([data-zoom="100"]) {
-    transform: translateX(calc(-30% * var(--extra))) scale(calc(1 + var(--extra)));
-  }
+  .viewport { isolation: isolate; }
   .viewport::before, .viewport::after {
     content: "";
     position: absolute;
@@ -248,13 +222,11 @@
        End at the same scale and focal point as the interactive terminal. */
     .viewport[data-visible="pushIn"] {
       --push: 0;
-      /* Blend the starting crop out as the camera approaches the shared CRT view. */
-      --crop: calc(var(--extra) * (1 - var(--push)));
       --pan: calc(var(--push) * var(--push) * var(--push));
       transform: translate(
-        calc(-30% * var(--crop) - 54% * var(--push) + 13.024% * var(--pan)),
+        calc(-54% * var(--push) + 13.024% * var(--pan)),
         calc(29.536% * var(--pan))
-      ) scale(calc(1 + var(--crop) + 1.08 * var(--push)));
+      ) scale(calc(1 + 1.08 * var(--push)));
     }
     .viewport[data-visible="pushIn"]::before,
     .viewport[data-visible="pushIn"]::after {
@@ -263,12 +235,6 @@
     }
   }
 
-  .intro {
-    padding-top: max(56px, (100dvh - var(--frame-height)) * 0.32 - 1.4rem);
-    font-size: clamp(0.75rem, 3.3vw, 1rem);
-  }
-  .intro h1 { font-size: clamp(1.125rem, 5vw, 1.65rem); }
-  .intro button { bottom: max(96px, (100dvh - var(--frame-height)) * 0.32 - 22px); }
 }
 
 .stage:not([data-entry="ready"]) :is(.intro, .controls) {
@@ -349,7 +315,7 @@
   color: var(--ink);
 }
 
-@media (max-width: 960px) and (orientation: portrait) {
+@media (width < 600px) and (orientation: portrait) {
   .entrance { justify-content: center; padding-top: min(38vw, 25svh); }
 }
 
@@ -360,7 +326,7 @@
   .intro, .controls { transition: opacity 450ms ease 180ms; }
 }
 
-@media (orientation: landscape) and (max-width: 960px) and (max-height: 600px) {
+@media (orientation: landscape) and (width < 600px) and (max-height: 600px) {
   .intro { padding-top: 1dvh; font-size: 0.75rem; }
   .intro h1 { font-size: 1rem; margin: 0; }
   .intro button { bottom: var(--control-offset); }

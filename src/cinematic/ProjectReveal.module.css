@@ -54,3 +54,15 @@
 .overlay[data-revealing="true"]::after { display: none; }
 
 @keyframes uncover { from { opacity: 1; } to { opacity: 0; } }
+
+/* Let the real terminal move first. Cover the route change only at the end. */
+.overlay[data-zoom="true"][data-revealing="false"] {
+  animation: closeShot 460ms both;
+}
+.overlay[data-zoom="true"]::after { display: none; }
+.overlay[data-zoom="true"][data-revealing="true"] { animation-duration: 180ms; }
+
+@keyframes closeShot {
+  0%, 62% { background-color: transparent; }
+  100% { background-color: #080c0a; }
+}
