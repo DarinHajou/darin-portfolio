@@ -443,7 +443,8 @@
   }
 }
 
-@media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
+@media (orientation: portrait) and (width < 600px),
+       (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
   /* Match the scene while the browser toolbar is visible. */
   body:has(.stage) {
     min-height: 100dvh;
