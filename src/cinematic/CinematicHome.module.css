@@ -391,10 +391,50 @@
   background: linear-gradient(#030406 0%, transparent 19%, transparent 76%, #030406 100%);
 }
 .stage[data-mobile="true"] .intro h1 {
-  font-size: clamp(1.5rem, 6.8vw, 2.1rem);
-  font-weight: 600;
+  margin: 0;
+  font: 700 clamp(1.875rem, 10vw, 3rem)/1.154 "Cabin Stencil", sans-serif;
+  letter-spacing: .046em;
+  white-space: nowrap;
+  text-shadow: none;
+  mask: url("/fonts/c1/wear.svg") center / 100% 100% no-repeat;
+  filter: brightness(var(--ceiling-light, 100%)) drop-shadow(0 1px 1px #0009);
+}
+.stage[data-mobile="true"] .intro h1 span {
+  display: inline-block;
+  background: linear-gradient(175deg, #eedcbb, #c9b28e);
+  background-clip: text;
+  color: transparent;
+}
+.verticalCut {
+  mask: linear-gradient(90deg, #000 45%, transparent 45% 54%, #000 54%);
+}
+.horizontalCut {
+  mask: linear-gradient(#000 49%, transparent 49% 53%, #000 53%);
 }
 .stage[data-mobile="true"] .intro button {
+  font: 400 1rem/1.35 "Cabin Link", sans-serif;
+  letter-spacing: .03em;
+  filter: brightness(var(--floor-light, 100%));
   bottom: max(50dvh - var(--frame-width) * .74, var(--control-offset) + 54px);
 }
 .stage[data-mobile="true"] .entrance { padding-top: 0; }
+
+@font-face {
+  font-family: "Cabin Stencil";
+  src: url("/fonts/c1/barlow.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cabin Link";
+  src: url("/fonts/c1/jost.woff") format("woff");
+  font-display: swap;
+}
+@media (forced-colors: active) {
+  .stage[data-mobile="true"] .intro h1,
+  .stage[data-mobile="true"] .intro h1 span {
+    color: CanvasText;
+    mask: none;
+    filter: none;
+  }
+}

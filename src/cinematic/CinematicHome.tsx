@@ -29,6 +29,7 @@ function Sequence({ mobile }: { mobile: boolean }) {
   const [returning] = useState(() => location.hash === "#work");
   const initial = returning ? "terminal" : "idle";
   const [boot, setBoot] = useState(false);
+  const intro = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const turn = useRef<HTMLVideoElement>(null);
   const pushIn = useRef<HTMLVideoElement>(null);
@@ -103,8 +104,9 @@ function Sequence({ mobile }: { mobile: boolean }) {
 
   useEffect(() => {
     const idle = video.current;
-    if (!mobile && visible === "idle" && idle?.parentElement) {
-      return syncCabinLighting(idle, idle.parentElement);
+    const target = mobile ? intro.current : idle?.parentElement;
+    if (visible === "idle" && idle && target) {
+      return syncCabinLighting(idle, target, mobile);
     }
   }, [mobile, visible]);
 
@@ -292,9 +294,23 @@ function Sequence({ mobile }: { mobile: boolean }) {
           Enter portfolio
         </span>
       </button>
-      <div className={styles.intro}>
-        <h1>Darin H. Hajou</h1>
-        <p>Frontend Developer · Product Builder</p>
+      <div ref={intro} className={styles.intro}>
+        {mobile ? (
+          <h1 aria-label="Darin H. Hajou">
+            {Array.from("DARIN H. HAJOU", (letter, index) => {
+              const cut = "DAROU".includes(letter) ? styles.verticalCut
+                : "HNJ".includes(letter) ? styles.horizontalCut : undefined;
+              return letter === " " ? " " : (
+                <span key={index} aria-hidden="true" className={cut}>{letter}</span>
+              );
+            })}
+          </h1>
+        ) : (
+          <>
+            <h1>Darin H. Hajou</h1>
+            <p>Frontend Developer · Product Builder</p>
+          </>
+        )}
         <button type="button" onClick={explore} disabled={shot !== "idle"}>Explore my work <span aria-hidden="true">→</span></button>
       </div>
       <div className={styles.controls}>

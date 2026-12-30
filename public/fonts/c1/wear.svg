@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="90" viewBox="0 0 780 90" preserveAspectRatio="none">
+  <filter id="wear" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".26 .42" numOctaves="3" seed="17"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 6 -1.29"/>
+  </filter>
+  <rect width="780" height="90" filter="url(#wear)"/>
+</svg>
