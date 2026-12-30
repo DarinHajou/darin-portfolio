@@ -392,7 +392,7 @@
 }
 .stage[data-mobile="true"] .intro h1 {
   margin: 0;
-  font: 700 clamp(1.875rem, 10vw, 3rem)/1.154 "Cabin Stencil", sans-serif;
+  font: 700 clamp(1.59375rem, 8.5vw, 2.55rem)/1.358 "Cabin Stencil", sans-serif;
   letter-spacing: .046em;
   white-space: nowrap;
   text-shadow: none;
