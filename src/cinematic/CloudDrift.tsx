@@ -44,7 +44,7 @@ void main() {
   float t = time * 2.15;
   vec2 wind = vec2(1.0,-0.4) * (6.0*sin(0.16*t + p.y*0.006 - 1.3)
                              + 2.0*sin(0.23*t + p.x*0.012 + p.y*0.02));
-  float spin = time * 3.05;
+  float spin = t * 1.2;
   wind += swirl(p, vec2(220,224), 115.0, 0.43*sin(0.16*spin));
   wind += swirl(p, vec2(387,277),  78.0,-0.36*sin(0.19*spin + 0.5));
   wind += swirl(p, vec2(574,117),  65.0, 0.30*sin(0.18*spin - 0.4));
