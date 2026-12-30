@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { glassPath, ProjectTransition } from "./projectTransition";
+import { ProjectTransition } from "./projectTransition";
 import styles from "./ProjectReveal.module.css";
 
 // Keep the phosphor layer mounted across the route change, outside the
@@ -13,12 +13,13 @@ export default function ProjectReveal({ children }: { children: ReactNode }) {
     url: string;
     sourceKey: string;
     start: string;
+    glass: string;
   } | null>(null);
 
-  function open(url: string, screen: DOMRect) {
+  function open(url: string, screen: DOMRect, glass: string) {
     const { clientWidth, clientHeight } = document.documentElement;
     const start = `translate(${screen.left}px, ${screen.top}px) scale(${screen.width / clientWidth}, ${screen.height / clientHeight})`;
-    setTransition({ url, sourceKey: location.key, start });
+    setTransition({ url, sourceKey: location.key, start, glass });
   }
 
   const revealing = transition && location.key !== transition.sourceKey;
@@ -48,8 +49,8 @@ export default function ProjectReveal({ children }: { children: ReactNode }) {
                 <rect width="6" height="2" fill="#092c18" opacity=".1" />
               </pattern>
             </defs>
-            <path d={glassPath} fill="url(#crt-bloom)" />
-            <path d={glassPath} fill="url(#bloom-lines)" />
+            <path d={transition.glass} fill="url(#crt-bloom)" />
+            <path d={transition.glass} fill="url(#bloom-lines)" />
           </svg>
         </div>, document.body
       )}

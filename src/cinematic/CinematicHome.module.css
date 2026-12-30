@@ -182,7 +182,7 @@
 }
 .zoomOptions { display: none; }
 
-@media (orientation: portrait) {
+@media (orientation: portrait) and (width > 960px) {
   .stage { overflow: clip; }
   .zoomOptions {
     position: absolute;
@@ -399,3 +399,26 @@
   .stage[data-shot="terminal"] .intro { display: none; }
 
 }
+
+/* Preserve the whole width of the portrait shot, including the right bezel. */
+.stage[data-mobile="true"] {
+  --frame-width: min(100vw, 68dvh);
+  overflow: clip;
+  height: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+  background: #030406;
+}
+.stage[data-mobile="true"] .viewport {
+  aspect-ratio: 1080 / 1916;
+  mask-image: linear-gradient(transparent, black 9%, black 90%, transparent);
+}
+.stage[data-mobile="true"] .intro {
+  padding-top: max(58px, 13dvh);
+  font-size: clamp(.8rem, 3.5vw, 1rem);
+  background: linear-gradient(#030406 0%, transparent 19%, transparent 76%, #030406 100%);
+}
+.stage[data-mobile="true"] .intro h1 { font-size: clamp(1.125rem, 5vw, 1.65rem); }
+.stage[data-mobile="true"] .intro button {
+  bottom: max(13dvh, calc(var(--control-offset) + 54px));
+}
+.stage[data-mobile="true"] .entrance { padding-top: 0; }

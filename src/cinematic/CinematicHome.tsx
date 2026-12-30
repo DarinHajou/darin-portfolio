@@ -4,13 +4,26 @@ import SceneMenu from "./SceneMenu";
 import CloudDrift from "./CloudDrift";
 import { useEffect, useRef, useState } from "react";
 import { balanceIdleAudio, createIdleMusic } from "./idleMusic";
-import { media } from "./media";
+import { media as desktopMedia, portraitMedia } from "./media";
 import { syncCabinLighting } from "./cabinLighting";
 import styles from "./CinematicHome.module.css";
 
 type Shot = "idle" | "turn" | "pushIn" | "terminal";
 
 export default function CinematicHome() {
+  const [query] = useState(() => window.matchMedia("(orientation: portrait) and (max-width: 960px)"));
+  const [mobile, setMobile] = useState(query.matches);
+  useEffect(() => {
+    const update = () => setMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, [query]);
+
+  return <Sequence key={mobile ? "portrait" : "wide"} mobile={mobile} />;
+}
+
+function Sequence({ mobile }: { mobile: boolean }) {
+  const media = mobile ? portraitMedia : desktopMedia;
   const location = useLocation();
   const navigate = useNavigate();
   const [returning] = useState(() => location.hash === "#work");
@@ -91,10 +104,10 @@ export default function CinematicHome() {
 
   useEffect(() => {
     const idle = video.current;
-    if (visible === "idle" && idle?.parentElement) {
+    if (!mobile && visible === "idle" && idle?.parentElement) {
       return syncCabinLighting(idle, idle.parentElement);
     }
-  }, [visible]);
+  }, [mobile, visible]);
 
   // Follow the video clock so buffering and frame drops cannot desync the cabin.
   useEffect(() => {
@@ -207,7 +220,7 @@ export default function CinematicHome() {
   }
 
   return (
-    <main className={styles.stage} data-entry={entry} data-shot={shot}>
+    <main className={styles.stage} data-mobile={mobile} data-entry={entry} data-shot={shot}>
       <link rel="preload" as="image" href={media.terminal} />
       <SceneMenu onWork={() => {
         setEntry("ready");
@@ -237,31 +250,31 @@ export default function CinematicHome() {
             setPlaying(false);
           }}
         />
-        {(["turn", "pushIn"] as const).map((clip) => (
+        {(["turn", "pushIn"] as const).map((clip) => mobile && clip === "pushIn" ? null : (
           <video
             key={clip}
             ref={clip === "turn" ? turn : pushIn}
             className={styles.clip}
             style={{ opacity: visible === clip ? 1 : 0 }}
-            src={media[clip]}
+            src={clip === "turn" ? media.turn : desktopMedia.pushIn}
             muted={muted}
             playsInline
-            preload="auto"
+            preload={mobile && (returning || !autoplay) ? "none" : "auto"}
             aria-hidden="true"
             onPlaying={() => {
               if (active.current === clip) setVisible(clip);
             }}
             onEnded={() => {
               if (active.current !== clip) return;
-              if (clip === "turn") playShot("pushIn");
+              if (!mobile && clip === "turn") playShot("pushIn");
               else showTerminal();
             }}
           />
         ))}
         {/* Keep the last cloud frame above the turn until the fade completes. */}
-        {(visible === "idle" || visible === "turn") && <CloudDrift video={video} />}
+        {!mobile && (visible === "idle" || visible === "turn") && <CloudDrift video={video} />}
         {visible === "terminal" && (
-          <Terminal muted={muted} motion={autoplay} boot={boot} onBack={goBack} />
+          <Terminal mobile={mobile} muted={muted} motion={autoplay} boot={boot} onBack={goBack} />
         )}
       </div>
       <button
@@ -285,7 +298,7 @@ export default function CinematicHome() {
         <p>Frontend Developer · Product Builder</p>
         <button type="button" onClick={explore} disabled={shot !== "idle"}>Explore my work <span aria-hidden="true">→</span></button>
       </div>
-      {entry === "ready" && shot === "idle" && (
+      {!mobile && entry === "ready" && shot === "idle" && (
         <div className={styles.zoomOptions} role="group" aria-label="Compare portrait framing">
           {[100, 110, 115].map(percent => (
             <button key={percent} type="button" aria-pressed={zoom === percent}
