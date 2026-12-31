@@ -382,6 +382,10 @@
   aspect-ratio: 1080 / 1916;
   mask-image: linear-gradient(transparent, black 9%, black 90%, transparent);
 }
+/* Keep the clips, stills and moving clouds in sync without tinting the CRT menu. */
+.stage[data-mobile="true"] .viewport :is(video, img, canvas) {
+  filter: url("#portrait-grade");
+}
 .stage[data-mobile="true"] .atmosphere {
   left: calc(110 / 1080 * 100%);
   top: calc(780 / 1916 * 100%);

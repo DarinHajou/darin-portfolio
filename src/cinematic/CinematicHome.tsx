@@ -223,6 +223,20 @@ function Sequence({ mobile }: { mobile: boolean }) {
   return (
     <main className={styles.stage} data-mobile={mobile} data-entry={entry} data-shot={shot}>
       <link rel="preload" as="image" href={media.terminal} />
+      {mobile && (
+        <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+          <defs>
+            <filter id="portrait-grade" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="saturate" values="0.78" />
+              <feComponentTransfer>
+                <feFuncR type="table" tableValues=".007 .125 .25 .38 .508 .64 .77 .90 1" />
+                <feFuncG type="table" tableValues=".008 .13 .264 .406 .547 .69 .822 .93 1" />
+                <feFuncB type="table" tableValues=".009 .14 .288 .44 .59 .74 .88 .96 1" />
+              </feComponentTransfer>
+            </filter>
+          </defs>
+        </svg>
+      )}
       <SceneMenu onWork={() => {
         setEntry("ready");
         if (active.current !== "terminal") showTerminal();
