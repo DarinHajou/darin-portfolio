@@ -74,7 +74,7 @@ void main() {
   // Space desktop reversals a third of a half-cycle apart so they never coincide.
   float phase = 0.20493*t;
   vec3 spin = desktop
-    ? 1.1 * vec3(roll(phase), roll(phase + 1.0472), roll(phase - 1.0472))
+    ? 1.43 * vec3(roll(phase), roll(phase + 1.0472), roll(phase - 1.0472))
     : vec3(sin(0.135*t), sin(0.162*t+0.4), sin(0.18*t-0.5));
   wind += swirl(p,vec2(477,310),145.0,0.165*spin.x);
   wind += swirl(p,vec2(647,253),112.0,-0.14*spin.y);
