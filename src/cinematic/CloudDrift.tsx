@@ -26,14 +26,13 @@ vec2 swirl(vec2 p, vec2 center, float radius, float angle) {
   return transpose(tilt) * (offset * scale);
 }
 
-`;
-
-const portraitFragment = shared + `
 // Keep the same period and travel, but spend less time near each reversal.
 float roll(float phase) {
   return asin(0.94 * sin(phase)) / asin(0.94);
 }
+`;
 
+const portraitFragment = shared + `
 void main() {
   // 660 x 420 crop of the 1080 x 1916 portrait video.
   vec2 p = vec2(gl_FragCoord.x, 420.0 - gl_FragCoord.y);
@@ -60,6 +59,7 @@ void main() {
 }`;
 
 const landscapeFragment = shared + `
+uniform bool desktop;
 void main() {
   vec2 p = vec2(gl_FragCoord.x, 480.0 - gl_FragCoord.y);
   float horizon = 444.0 - 0.503*p.x + 0.000146*p.x*p.x;
@@ -71,9 +71,14 @@ void main() {
   float t = cloudTime * 1.38;
   vec2 wind = vec2(1.0,-0.35) * (6.0*sin(0.145*t + p.y*0.004 - 1.1)
              + 2.5*sin(0.21*t + p.x*0.009 + p.y*0.018));
-  wind += swirl(p,vec2(477,310),145.0,0.165*sin(0.135*t));
-  wind += swirl(p,vec2(647,253),112.0,-0.14*sin(0.162*t+0.4));
-  wind += swirl(p,vec2(800,390),105.0,0.12*sin(0.18*t-0.5));
+  // Space desktop reversals a third of a half-cycle apart so they never coincide.
+  float phase = 0.162*t;
+  vec3 spin = desktop
+    ? 1.1 * vec3(roll(phase), roll(phase + 1.0472), roll(phase - 1.0472))
+    : vec3(sin(0.135*t), sin(0.162*t+0.4), sin(0.18*t-0.5));
+  wind += swirl(p,vec2(477,310),145.0,0.165*spin.x);
+  wind += swirl(p,vec2(647,253),112.0,-0.14*spin.y);
+  wind += swirl(p,vec2(800,390),105.0,0.12*spin.z);
   vec2 uv = (vec2(120,240) + p - mask*cloud*wind*strength) / vec2(1916,1080);
   vec3 rgb = texture(frame,uv).rgb;
 
@@ -106,6 +111,9 @@ function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement, stre
   }
   gl.useProgram(program);
   gl.uniform1f(gl.getUniformLocation(program, "strength"), strength);
+  if (!mobile) {
+    gl.uniform1i(gl.getUniformLocation(program, "desktop"), matchMedia("(pointer: fine)").matches ? 1 : 0);
+  }
   const time = gl.getUniformLocation(program, "time");
   const cloudTime = gl.getUniformLocation(program, "cloudTime");
   const texture = gl.createTexture();
