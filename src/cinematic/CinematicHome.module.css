@@ -393,14 +393,18 @@
   height: calc(420 / 1916 * 100%);
 }
 .stage[data-mobile="true"] .intro {
-  /* Position the text within the ceiling and floor of the centered video. */
-  padding-top: max(58px, 50dvh - var(--frame-width) * .62);
+  padding-top: 0;
   font-size: clamp(.875rem, 3.85vw, 1.125rem);
   background: linear-gradient(#030406 0%, transparent 19%, transparent 76%, #030406 100%);
 }
 .stage[data-mobile="true"] .intro h1 {
+  /* Anchor to the sky at the top of the window in the centered portrait frame. */
+  position: absolute;
+  left: calc(50% - var(--frame-width) * .09);
+  top: calc(50% - var(--frame-width) * .195);
+  transform: translate(-50%, -50%);
   margin: 0;
-  font: 700 clamp(1.59375rem, 8.5vw, 2.55rem)/1.358 "Cabin Stencil", sans-serif;
+  font: 700 min(var(--frame-width) * .073, 2.55rem)/1.358 "Cabin Stencil", sans-serif;
   letter-spacing: .046em;
   white-space: nowrap;
   text-shadow: none;
@@ -420,7 +424,7 @@
   mask: linear-gradient(#000 49%, transparent 49% 53%, #000 53%);
 }
 .stage[data-mobile="true"] .intro button {
-  font: 400 1rem/1.35 "Cabin Link", sans-serif;
+  font: 400 1.0625rem/1.35 "Cabin Link", sans-serif;
   letter-spacing: .03em;
   filter: brightness(var(--floor-light, 100%));
   bottom: max(50dvh - var(--frame-width) * .74, var(--control-offset) + 54px);
