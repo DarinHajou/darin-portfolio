@@ -310,15 +310,18 @@ function Sequence({ mobile }: { mobile: boolean }) {
       </button>
       <div ref={intro} className={styles.intro}>
         {mobile ? (
-          <h1 aria-label="Darin H. Hajou">
-            {Array.from("DARIN H. HAJOU", (letter, index) => {
-              const cut = "DAROU".includes(letter) ? styles.verticalCut
-                : "HNJ".includes(letter) ? styles.horizontalCut : undefined;
-              return letter === " " ? " " : (
-                <span key={index} aria-hidden="true" className={cut}>{letter}</span>
-              );
-            })}
-          </h1>
+          <>
+            <h1 aria-label="Darin H. Hajou">
+              {Array.from("DARIN H. HAJOU", (letter, index) => {
+                const cut = "DAROU".includes(letter) ? styles.verticalCut
+                  : "HNJ".includes(letter) ? styles.horizontalCut : undefined;
+                return letter === " " ? " " : (
+                  <span key={index} aria-hidden="true" className={cut}>{letter}</span>
+                );
+              })}
+            </h1>
+            <p>Full-stack developer · AI product builder</p>
+          </>
         ) : (
           <>
             <h1>Darin H. Hajou</h1>

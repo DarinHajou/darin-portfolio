@@ -423,23 +423,25 @@
   height: calc(420 / 1916 * 100%);
 }
 .stage[data-mobile="true"] .intro {
-  padding-top: 0;
+  padding-top: max(12.5dvh, env(safe-area-inset-top) + 52px);
   font-size: clamp(.875rem, 3.85vw, 1.125rem);
   background: linear-gradient(#030406 0%, transparent 19%, transparent 76%, #030406 100%);
 }
 .stage[data-mobile="true"] .intro h1 {
-  /* Anchor to the sky at the top of the window in the centered portrait frame. */
-  position: absolute;
-  left: calc(50% - var(--frame-width) * .09);
-  top: calc(50% - var(--frame-width) * .195);
-  transform: translate(-50%, -50%);
-  margin: 0;
+  width: fit-content;
+  margin: 0 auto;
   font: 700 min(var(--frame-width) * .073, 2.55rem)/1.358 "Cabin Stencil", sans-serif;
   letter-spacing: .046em;
   white-space: nowrap;
   text-shadow: none;
   mask: url("/fonts/c1/wear.svg") center / 100% 100% no-repeat;
   filter: brightness(var(--ceiling-light, 100%)) drop-shadow(0 1px 1px #0009);
+}
+.stage[data-mobile="true"] .intro p {
+  margin: .25rem 1rem 0;
+  font: 400 clamp(.8125rem, 3.7vw, 1rem)/1.35 "Cabin Link", sans-serif;
+  letter-spacing: .02em;
+  filter: brightness(var(--ceiling-light, 100%));
 }
 .stage[data-mobile="true"] .intro h1 span {
   display: inline-block;
