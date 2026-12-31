@@ -72,7 +72,7 @@ void main() {
   vec2 wind = vec2(1.0,-0.35) * (6.0*sin(0.145*t + p.y*0.004 - 1.1)
              + 2.5*sin(0.21*t + p.x*0.009 + p.y*0.018));
   // Space desktop reversals a third of a half-cycle apart so they never coincide.
-  float phase = 0.1863*t;
+  float phase = 0.20493*t;
   vec3 spin = desktop
     ? 1.1 * vec3(roll(phase), roll(phase + 1.0472), roll(phase - 1.0472))
     : vec3(sin(0.135*t), sin(0.162*t+0.4), sin(0.18*t-0.5));
