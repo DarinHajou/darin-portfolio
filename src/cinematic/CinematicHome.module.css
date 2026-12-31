@@ -386,6 +386,36 @@
 .stage[data-mobile="true"] .viewport :is(video, img, canvas) {
   filter: url("#portrait-grade");
 }
+/* Restore colour locally over the graded video and cloud layer. Fade
+   before the camera moves away from the fixed window and floor. */
+.stage[data-mobile="true"] .viewport:is([data-visible="idle"], [data-visible="turn"]) {
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 1.5s ease-in-out;
+  }
+  &::before {
+    inset: 41% 30% 38% 12%;
+    border-radius: 0 0 12% 14%;
+    backdrop-filter: saturate(1.16);
+    mask-image:
+      linear-gradient(160deg, transparent 28%, black 44%),
+      radial-gradient(ellipse 56% 76% at 100% 100%, transparent 84%, black),
+      linear-gradient(90deg, transparent, black 6% 94%, transparent),
+      linear-gradient(transparent, black 8% 90%, transparent);
+    mask-composite: intersect;
+  }
+  &::after {
+    inset: 74% 0 5%;
+    backdrop-filter: saturate(1.10);
+    mask-image: linear-gradient(transparent, black 10% 72%, transparent);
+  }
+  &[data-visible="turn"]::before, &[data-visible="turn"]::after {
+    opacity: 0;
+  }
+}
 .stage[data-mobile="true"] .atmosphere {
   left: calc(110 / 1080 * 100%);
   top: calc(780 / 1916 * 100%);

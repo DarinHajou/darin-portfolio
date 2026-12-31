@@ -29,6 +29,11 @@ vec2 swirl(vec2 p, vec2 center, float radius, float angle) {
 `;
 
 const portraitFragment = shared + `
+// Keep the same period and travel, but spend less time near each reversal.
+float roll(float phase) {
+  return asin(0.94 * sin(phase)) / asin(0.94);
+}
+
 void main() {
   // 660 x 420 crop of the 1080 x 1916 portrait video.
   vec2 p = vec2(gl_FragCoord.x, 420.0 - gl_FragCoord.y);
@@ -46,9 +51,10 @@ void main() {
   vec2 wind = vec2(1.0,-0.4) * (6.0*sin(0.16*t + p.y*0.006 - 1.3)
                              + 2.0*sin(0.23*t + p.x*0.012 + p.y*0.02));
   float spin = t * 1.2;
-  wind += swirl(p, vec2(220,224), 115.0, 0.43*sin(0.16*spin));
-  wind += swirl(p, vec2(387,277),  78.0,-0.36*sin(0.19*spin + 0.5));
-  wind += swirl(p, vec2(574,117),  65.0, 0.30*sin(0.18*spin - 0.4));
+  // Stagger the storms so they don't all slow down together.
+  wind += swirl(p, vec2(220,224), 115.0, 0.43*roll(0.16*spin));
+  wind += swirl(p, vec2(387,277),  78.0,-0.36*roll(0.19*spin + 0.9));
+  wind += swirl(p, vec2(574,117),  65.0, 0.30*roll(0.18*spin - 1.15));
   vec2 uv = (vec2(110,780) + p - mask*wind*strength) / vec2(1080,1916);
   color = vec4(texture(frame,uv).rgb * mask, mask);
 }`;
