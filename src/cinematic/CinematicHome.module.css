@@ -537,12 +537,13 @@
   mask-composite: intersect;
 }
 
-/* Dissolve into the native horizon while the camera is still locked. */
+/* Keep some of the glow through the cut, then follow the filmed horizon. */
 .viewport[data-visible="turn"] .sunlight {
-  opacity: 0;
-  transition: opacity 2s ease-in-out 1.5s;
+  opacity: .45;
+  transition: opacity 3.8s ease-in;
 }
 
 .viewport[data-visible="pushIn"] .sunlight {
-  display: none;
+  opacity: calc(.45 * var(--sun-fade, 1));
+  transform: translate(var(--sun-x, 0%), var(--sun-y, 0%));
 }

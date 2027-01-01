@@ -130,6 +130,15 @@ function Sequence({ mobile }: { mobile: boolean }) {
         const t = Math.min(1, player.currentTime / player.duration);
         const progress = t * t * (3 - 2 * t);
         viewport.style.setProperty("--push", String(progress));
+        if (desktop) {
+          // Fit the sun's displacement in the first second of the 1916×1080 push.
+          // Its centre moves ~36px left at 0.5s and ~198px left at 1s.
+          const seconds = Math.min(1, player.currentTime);
+          const offset = seconds ** 2 * (90 + 108 * seconds);
+          viewport.style.setProperty("--sun-x", `${-100 * offset / 540}%`);
+          viewport.style.setProperty("--sun-y", `${-100 * offset * 0.06 / 300}%`);
+          viewport.style.setProperty("--sun-fade", String((1 - seconds) ** 2));
+        }
       }
       raf = requestAnimationFrame(() => update(player, viewport));
     }
@@ -137,8 +146,11 @@ function Sequence({ mobile }: { mobile: boolean }) {
     return () => {
       cancelAnimationFrame(raf);
       frame.style.removeProperty("--push");
+      frame.style.removeProperty("--sun-x");
+      frame.style.removeProperty("--sun-y");
+      frame.style.removeProperty("--sun-fade");
     };
-  }, [visible]);
+  }, [visible, desktop]);
 
   function enterWithSound() {
     const element = idlePlayer.current;
