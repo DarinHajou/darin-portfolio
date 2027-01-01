@@ -45,6 +45,15 @@ function Sequence({ mobile }: { mobile: boolean }) {
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 
+  // Landscape phones use the wide videos too. Keep their original entry sequence.
+  const [desktop] = useState(() =>
+    !mobile && autoplay && !matchMedia("(width < 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px)").matches
+  );
+  const sunrise = useRef<HTMLVideoElement>(null);
+  const [opening, setOpening] = useState(desktop && !returning);
+  const [showSunrise, setShowSunrise] = useState(opening);
+  const idlePlayer = opening ? sunrise : video;
+
   const [entry, setEntry] = useState<"checking" | "blocked" | "ready">(
     autoplay && !returning ? "checking" : "ready"
   );
@@ -64,17 +73,17 @@ function Sequence({ mobile }: { mobile: boolean }) {
   useEffect(() => stopMusic, []);
 
   useEffect(() => {
-    if (visible !== "idle" || !video.current) return;
-    idleAudio.current = balanceIdleAudio(video.current);
+    if (visible !== "idle" || !idlePlayer.current) return;
+    idleAudio.current = balanceIdleAudio(idlePlayer.current);
     return () => {
       idleAudio.current?.dispose();
       idleAudio.current = null;
     };
-  }, [visible]);
+  }, [visible, idlePlayer]);
 
   useEffect(() => {
-    const element = video.current;
-    if (!element || !autoplay || returning) return;
+    const element = idlePlayer.current;
+    if (!element || !autoplay || returning || (desktop && !opening)) return;
     let cancelled = false;
 
     // Prefer audible playback; use muted autoplay if the browser requires it.
@@ -100,7 +109,7 @@ function Sequence({ mobile }: { mobile: boolean }) {
       cancelled = true;
       window.clearTimeout(fallback);
     };
-  }, [autoplay, returning]);
+  }, [autoplay, returning, desktop, opening, idlePlayer]);
 
   useEffect(() => {
     const idle = video.current;
@@ -132,7 +141,7 @@ function Sequence({ mobile }: { mobile: boolean }) {
   }, [visible]);
 
   function enterWithSound() {
-    const element = video.current;
+    const element = idlePlayer.current;
     if (!element) return;
 
     element.muted = false;
@@ -149,15 +158,18 @@ function Sequence({ mobile }: { mobile: boolean }) {
 
   function showTerminal() {
     stopMusic();
+    setOpening(false);
+    setShowSunrise(false);
     setBoot(true);
     navigate("#work", { replace: true });
     active.current = "terminal";
-    for (const ref of [video, turn, pushIn]) ref.current?.pause();
+    for (const ref of [sunrise, video, turn, pushIn]) ref.current?.pause();
     setShot("terminal");
     setVisible("terminal");
   }
 
   function playShot(next: Exclude<Shot, "terminal">) {
+    sunrise.current?.pause();
     const clips = { idle: video, turn, pushIn };
     const player = clips[next].current;
     if (!player) return;
@@ -176,6 +188,9 @@ function Sequence({ mobile }: { mobile: boolean }) {
           if (active.current === next) showTerminal();
         });
       } else if (next === "idle") {
+        setOpening(false);
+        setPlaying(false);
+        music.current?.pause();
         setVisible("idle");
       } else {
         showTerminal();
@@ -187,7 +202,7 @@ function Sequence({ mobile }: { mobile: boolean }) {
     if (active.current !== "idle") return;
     if (!autoplay) showTerminal();
     else {
-      const delay = muted || video.current?.paused ? 0 : music.current?.fadeOut();
+      const delay = muted || idlePlayer.current?.paused ? 0 : music.current?.fadeOut();
       const beginTurn = () => {
         stopMusic();
         playShot("turn");
@@ -212,7 +227,7 @@ function Sequence({ mobile }: { mobile: boolean }) {
   }
 
   function toggleSound() {
-    for (const ref of [video, turn, pushIn]) {
+    for (const ref of [sunrise, video, turn, pushIn]) {
       if (ref.current) ref.current.muted = !muted;
     }
     if (muted && playing) startMusic();
@@ -246,14 +261,15 @@ function Sequence({ mobile }: { mobile: boolean }) {
           ref={video}
           className={styles.scene}
           src={media.idle}
-          poster={media.poster}
+          poster={opening ? desktopMedia.dawnPoster : media.poster}
           muted={muted}
           playsInline
           loop
-          preload="none"
+          preload={opening ? "auto" : "none"}
           aria-hidden="true"
           onPlaying={() => {
             if (active.current === "idle") {
+              setOpening(false);
               // A video loop or brief buffering must not interrupt the independent guitar loop.
               if (!video.current?.muted) startMusic();
               setVisible("idle");
@@ -277,7 +293,10 @@ function Sequence({ mobile }: { mobile: boolean }) {
             preload={mobile && (returning || !autoplay) ? "none" : "auto"}
             aria-hidden="true"
             onPlaying={() => {
-              if (active.current === clip) setVisible(clip);
+              if (active.current === clip) {
+                setOpening(false);
+                setVisible(clip);
+              }
             }}
             onEnded={() => {
               if (active.current !== clip) return;
@@ -288,6 +307,45 @@ function Sequence({ mobile }: { mobile: boolean }) {
         ))}
         {/* Keep the last cloud frame above the turn until the fade completes. */}
         {(visible === "idle" || visible === "turn") && <CloudDrift video={video} mobile={mobile} />}
+        {desktop && visible !== "terminal" && (
+          <div className={styles.sunlight} aria-hidden="true" />
+        )}
+        {showSunrise && visible !== "terminal" && (
+          <video
+            ref={sunrise}
+            className={styles.sunrise}
+            data-opening={opening}
+            onTransitionEnd={() => {
+              if (!opening) setShowSunrise(false);
+            }}
+            src={desktopMedia.sunrise}
+            poster={desktopMedia.dawnPoster}
+            muted={muted}
+            playsInline
+            preload="none"
+            aria-hidden="true"
+            onPlaying={() => {
+              if (active.current !== "idle" || !opening) return;
+              if (!sunrise.current?.muted) startMusic();
+              setPlaying(true);
+            }}
+            onPause={event => {
+              if (!opening || event.currentTarget.ended || active.current !== "idle") return;
+              music.current?.pause();
+              setPlaying(false);
+            }}
+            onEnded={() => {
+              // Hold the final sunlit frame until idle actually starts playing.
+              if (active.current === "idle" && opening) playShot("idle");
+            }}
+            onError={() => {
+              if (active.current !== "idle" || !opening) return;
+              setOpening(false);
+              setEntry("ready");
+              playShot("idle");
+            }}
+          />
+        )}
         {visible === "terminal" && (
           <Terminal mobile={mobile} muted={muted} motion={autoplay} boot={boot} onBack={goBack} />
         )}
@@ -333,7 +391,7 @@ function Sequence({ mobile }: { mobile: boolean }) {
       <div className={styles.controls}>
         {shot === "idle" ? (
           <>
-            <button aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? video.current?.pause() : video.current?.play().catch(() => setPlaying(false))}>
+            <button aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? idlePlayer.current?.pause() : idlePlayer.current?.play().catch(() => setPlaying(false))}>
               <span>{playing ? "Pause" : "Play"}</span>
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d={playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M6 3v18l14-9z"} />
