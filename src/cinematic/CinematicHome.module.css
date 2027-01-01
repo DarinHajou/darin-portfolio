@@ -505,15 +505,12 @@
   }
 }
 
-.sunrise, .sunlight {
+.sunrise {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-
-.sunrise {
   object-fit: fill;
   transition: opacity 700ms ease-in-out;
 }
@@ -524,15 +521,28 @@
   transition-duration: 420ms;
 }
 
-/* Extend the sunrise bloom over the existing, lower horizon light. */
+/* Final sunrise frame, cropped at (180, 380) in the 1916 × 1080 scene.
+   Feather along Earth's tilted edge to leave the moving clouds exposed. */
 .sunlight {
-  background: radial-gradient(ellipse 6% 7% at 24% 48%,
-    #fff4ce 0%, #ffce78ad 23%, #ffad493a 58%, transparent 100%);
-  mix-blend-mode: screen;
+  position: absolute;
+  pointer-events: none;
+  left: calc(100% * 180 / 1916);
+  top: calc(100% * 380 / 1080);
+  width: calc(100% * 540 / 1916);
+  height: calc(100% * 300 / 1080);
+  background: url("/media/astronaut/horizon.webp") center / 100% 100% no-repeat;
+  mask-image:
+    radial-gradient(ellipse closest-side, black 45%, transparent 96%),
+    linear-gradient(158deg, black 51%, transparent 59%);
+  mask-composite: intersect;
 }
 
-/* The sun moves left out of frame during the opening part of the push. */
+/* Dissolve into the native horizon while the camera is still locked. */
+.viewport[data-visible="turn"] .sunlight {
+  opacity: 0;
+  transition: opacity 2s ease-in-out 1.5s;
+}
+
 .viewport[data-visible="pushIn"] .sunlight {
-  transform: translate(calc(-130% * var(--push, 0)), calc(8% * var(--push, 0)));
-  opacity: clamp(0, 1 - var(--push, 0) * 7, 1);
+  display: none;
 }
